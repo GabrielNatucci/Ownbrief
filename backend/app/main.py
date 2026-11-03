@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.router import api_router
 from app.core.config import settings
+from app.schemas.health import HealthRead
 
 
 def create_app() -> FastAPI:
@@ -23,10 +24,10 @@ def create_app() -> FastAPI:
 
     app.include_router(api_router, prefix=settings.api_v1_prefix)
 
-    @app.get("/health", tags=["meta"])
-    def health() -> dict[str, str]:
+    @app.get("/health", tags=["health"], response_model=HealthRead)
+    def health() -> HealthRead:
         """Liveness probe used by the Docker healthcheck."""
-        return {"status": "ok", "version": settings.version}
+        return HealthRead(status="ok", version=settings.version)
 
     return app
 
