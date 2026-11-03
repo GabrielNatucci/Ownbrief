@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Sample Feed</title>
+    <link>https://example.test</link>
+    <description>Offline fixture for tests</description>
+    <item>
+      <title>First article</title>
+      <link>https://example.test/1</link>
+      <description>Intro text</description>
+      <pubDate>Mon, 03 Nov 2026 10:00:00 GMT</pubDate>
+      <guid>guid-1</guid>
+    </item>
+    <item>
+      <title>Second article without guid</title>
+      <link>https://example.test/2</link>
+      <pubDate>Mon, 03 Nov 2026 11:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Duplicate of the first</title>
+      <link>https://example.test/1</link>
+      <guid>guid-1</guid>
+    </item>
+    <item>
+      <title>Item without link and without guid</title>
+    </item>
+  </channel>
+</rss>
