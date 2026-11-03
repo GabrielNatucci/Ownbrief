@@ -15,7 +15,7 @@ class FolderRepository:
     def __init__(self, session: Session) -> None:
         self.session = session
 
-    def list_with_counts(self) -> list[tuple[Folder, int, int]]:
+    def list_with_counts(self, limit: int = 50, offset: int = 0) -> list[tuple[Folder, int, int]]:
         """Return (folder, feeds_count, unread_count) ordered by name."""
         unread_count = func.coalesce(func.sum(case((Article.is_read.is_(False), 1), else_=0)), 0)
         stmt = (
@@ -24,6 +24,8 @@ class FolderRepository:
             .outerjoin(Article, Article.feed_id == Feed.id)
             .group_by(Folder.id)
             .order_by(Folder.name)
+            .limit(limit)
+            .offset(offset)
         )
 
         rows = self.session.execute(stmt).all()

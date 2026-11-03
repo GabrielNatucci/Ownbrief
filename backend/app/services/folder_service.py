@@ -16,7 +16,7 @@ class FolderService:
         self.repository = repository
         self.session = session
 
-    def list_folders(self) -> list[FolderWithCounts]:
+    def list_folders(self, limit: int = 50, offset: int = 0) -> list[FolderWithCounts]:
         return [
             FolderWithCounts(
                 id=folder.id,
@@ -25,7 +25,9 @@ class FolderService:
                 feeds_count=feeds_count,
                 unread_count=unread_count,
             )
-            for folder, feeds_count, unread_count in self.repository.list_with_counts()
+            for folder, feeds_count, unread_count in self.repository.list_with_counts(
+                limit=limit, offset=offset
+            )
         ]
 
     def get_folder(self, folder_id: UUID) -> FolderRead:
