@@ -1,4 +1,4 @@
-.PHONY: help env install up down logs ps run migrate migration downgrade test cov lint fmt
+.PHONY: help env install up down down-v logs ps run migrate migration downgrade test cov lint fmt
 
 BACKEND := backend
 
@@ -16,6 +16,9 @@ up: env ## Sobe db e api via Docker Compose
 
 down: ## Derruba a stack (preserva os dados)
 	docker compose down
+
+down-v: ## Derruba a stack e apaga o volume do banco
+	docker compose down -v
 
 logs: ## Acompanha os logs da api
 	docker compose logs -f api
