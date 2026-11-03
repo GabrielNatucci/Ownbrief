@@ -1,0 +1,23 @@
+[project]
+name = "rss-aggregator-backend"
+version = "0.1.0"
+description = "API REST de agregacao de noticias RSS/Atom"
+authors = [
+    {name = "Pettecco",email = "petterson.ikaro@gec.inatel.br"}
+]
+requires-python = ">=3.12,<4.0"
+dependencies = ["fastapi (>=0.162.0,<0.163.0)", "uvicorn[standard] (>=0.54.0,<0.55.0)", "sqlalchemy (>=2.1.6,<3.0.0)", "alembic (>=1.20.1,<2.0.0)", "psycopg[binary] (>=3.3.7,<4.0.0)", "pydantic-settings (>=2.16.2,<3.0.0)", "feedparser (>=6.0.14,<7.0.0)", "httpx (>=0.28.1,<0.29.0)"]
+
+[tool.poetry]
+package-mode = false
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[dependency-groups]
+dev = [
+    "pytest (>=9.2.0,<10.0.0)",
+    "pytest-cov (>=7.1.0,<8.0.0)",
+    "ruff (>=0.17.3,<0.18.0)"
+]
