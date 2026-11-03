@@ -62,6 +62,21 @@ def test_list_folders_paginates(client) -> None:
     assert client.get(BASE, params={"limit": 0}).status_code == 422
 
 
+def test_get_folder_by_id(client) -> None:
+    created = client.post(BASE, json={"name": "Detail"}).json()
+
+    response = client.get(f"{BASE}/{created['id']}")
+
+    assert response.status_code == 200
+    assert response.json() == created
+
+
+def test_get_unknown_folder_returns_404(client) -> None:
+    response = client.get(f"{BASE}/00000000-0000-0000-0000-000000000000")
+
+    assert response.status_code == 404
+
+
 def test_rename_folder(client) -> None:
     folder_id = client.post(BASE, json={"name": "Old"}).json()["id"]
 

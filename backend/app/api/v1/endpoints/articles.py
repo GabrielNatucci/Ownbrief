@@ -4,6 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Query
 
 from app.schemas.article import (
+    ArticleListRead,
     ArticleRead,
     MarkAllReadRequest,
     MarkAllReadResponse,
@@ -15,7 +16,7 @@ from app.services.article_service import ArticleServiceDep
 router = APIRouter(prefix="/articles", tags=["articles"])
 
 
-@router.get("", response_model=list[ArticleRead])
+@router.get("", response_model=ArticleListRead)
 def list_articles(
     service: ArticleServiceDep,
     feed_id: Annotated[UUID | None, Query()] = None,
@@ -25,7 +26,7 @@ def list_articles(
     q: Annotated[str | None, Query(max_length=200)] = None,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
-) -> list[ArticleRead]:
+) -> ArticleListRead:
     return service.list_articles(
         feed_id=feed_id,
         folder_id=folder_id,

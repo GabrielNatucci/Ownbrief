@@ -8,6 +8,7 @@ from app.core.database import get_db
 from app.models.article import Article
 from app.repositories.article_repository import ArticleRepository
 from app.schemas.article import (
+    ArticleListRead,
     ArticleRead,
     MarkAllReadRequest,
     MarkAllReadResponse,
@@ -31,17 +32,25 @@ class ArticleService:
         q: str | None = None,
         limit: int = 50,
         offset: int = 0,
-    ) -> list[ArticleRead]:
-        articles = self.repository.list_articles(
-            feed_id=feed_id,
-            folder_id=folder_id,
-            is_read=is_read,
-            is_favorite=is_favorite,
-            q=q,
+    ) -> ArticleListRead:
+        filters = {
+            "feed_id": feed_id,
+            "folder_id": folder_id,
+            "is_read": is_read,
+            "is_favorite": is_favorite,
+            "q": q,
+        }
+        articles = self.repository.list_articles(**filters, limit=limit, offset=offset)
+        total = self.repository.count_articles(**filters)
+
+        items = [ArticleRead.model_validate(article) for article in articles]
+        return ArticleListRead(
+            items=items,
+            total=total,
             limit=limit,
             offset=offset,
+            has_more=offset + len(items) < total,
         )
-        return [ArticleRead.model_validate(article) for article in articles]
 
     def get_article(self, article_id: UUID) -> ArticleRead:
         return ArticleRead.model_validate(self._get_or_404(article_id))

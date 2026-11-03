@@ -19,6 +19,14 @@ class ArticleRead(BaseModel):
     created_at: datetime
 
 
+class ArticleListRead(BaseModel):
+    items: list[ArticleRead]
+    total: int
+    limit: int
+    offset: int
+    has_more: bool
+
+
 class MarkReadRequest(BaseModel):
     is_read: bool
 

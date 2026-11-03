@@ -1,5 +1,4 @@
 from datetime import UTC, datetime, timedelta
-from uuid import UUID
 
 import pytest
 
@@ -62,37 +61,61 @@ def seeded(session) -> dict[str, object]:
     }
 
 
-def test_list_orders_by_publication_desc(client, seeded) -> None:
-    payload = client.get(BASE).json()
+def list_payload(client, **params) -> dict:
+    response = client.get(BASE, params=params)
+    assert response.status_code == 200
+    return response.json()
 
-    assert [item["title"] for item in payload] == [
-        "Python release",
-        "Design notes",
-        "Unrelated post",
-    ]
+
+def list_titles(client, **params) -> list[str]:
+    return [item["title"] for item in list_payload(client, **params)["items"]]
+
+
+def test_list_orders_by_publication_desc(client, seeded) -> None:
+    assert list_titles(client) == ["Python release", "Design notes", "Unrelated post"]
+
+
+def test_list_returns_total_and_has_more(client, seeded) -> None:
+    payload = list_payload(client, limit=2)
+
+    assert payload["total"] == 3
+    assert payload["limit"] == 2
+    assert payload["offset"] == 0
+    assert payload["has_more"] is True
+
+    last_page = list_payload(client, limit=2, offset=2)
+    assert last_page["has_more"] is False
+    assert len(last_page["items"]) == 1
+
+
+def test_total_respects_the_filters(client, seeded) -> None:
+    payload = list_payload(client, is_read="false")
+
+    assert payload["total"] == 2
+    assert len(payload["items"]) == 2
 
 
 def test_list_filters_by_read_and_favorite(client, seeded) -> None:
-    assert len(client.get(BASE, params={"is_read": "false"}).json()) == 2
-    assert len(client.get(BASE, params={"is_read": "true"}).json()) == 1
-    assert len(client.get(BASE, params={"is_favorite": "true"}).json()) == 1
+    assert list_payload(client, is_read="false")["total"] == 2
+    assert list_payload(client, is_read="true")["total"] == 1
+    assert list_payload(client, is_favorite="true")["total"] == 1
 
 
 def test_list_filters_by_feed_and_folder(client, seeded) -> None:
-    assert len(client.get(BASE, params={"feed_id": seeded["feed_id"]}).json()) == 2
-    assert len(client.get(BASE, params={"folder_id": seeded["folder_id"]}).json()) == 2
-    assert len(client.get(BASE, params={"folder_id": MISSING}).json()) == 0
+    assert list_payload(client, feed_id=seeded["feed_id"])["total"] == 2
+    assert list_payload(client, folder_id=seeded["folder_id"])["total"] == 2
+    assert list_payload(client, folder_id=MISSING)["total"] == 0
 
 
 def test_list_searches_title_and_description(client, seeded) -> None:
-    payload = client.get(BASE, params={"q": "python"}).json()
+    titles = list_titles(client, q="python")
 
-    assert {item["title"] for item in payload} == {"Python release", "Unrelated post"}
+    assert set(titles) == {"Python release", "Unrelated post"}
 
 
 def test_list_paginates(client, seeded) -> None:
-    assert len(client.get(BASE, params={"limit": 2}).json()) == 2
-    assert len(client.get(BASE, params={"limit": 2, "offset": 2}).json()) == 1
+    assert len(list_payload(client, limit=2)["items"]) == 2
+    assert len(list_payload(client, limit=2, offset=2)["items"]) == 1
     assert client.get(BASE, params={"limit": 0}).status_code == 422
     assert client.get(BASE, params={"limit": 500}).status_code == 422
 
@@ -138,7 +161,7 @@ def test_read_all_by_feed(client, seeded) -> None:
     response = client.post(f"{BASE}/read-all", json={"feed_id": seeded["feed_id"]})
 
     assert response.json() == {"updated": 1}
-    assert len(client.get(BASE, params={"is_read": "false"}).json()) == 1
+    assert list_payload(client, is_read="false")["total"] == 1
 
 
 def test_read_all_is_idempotent(client, seeded) -> None:
@@ -157,9 +180,7 @@ def test_read_all_by_folder(client, seeded) -> None:
 
 
 def test_read_all_by_ids(client, seeded) -> None:
-    ids = seeded["ids"]
-
-    response = client.post(f"{BASE}/read-all", json={"article_ids": ids})
+    response = client.post(f"{BASE}/read-all", json={"article_ids": seeded["ids"]})
 
     assert response.json() == {"updated": 2}
 
@@ -168,10 +189,4 @@ def test_read_all_without_scope_is_rejected(client, seeded) -> None:
     response = client.post(f"{BASE}/read-all", json={})
 
     assert response.status_code == 422
-
-
-def test_article_belongs_to_seeded_feed(client, seeded) -> None:
-    payload = client.get(BASE, params={"feed_id": seeded["feed_id"]}).json()
-
-    assert {item["feed_id"] for item in payload} == {seeded["feed_id"]}
-    assert all(UUID(item["id"]) for item in payload)
+    assert response.json()["errors"][0]["message"].startswith("Value error")

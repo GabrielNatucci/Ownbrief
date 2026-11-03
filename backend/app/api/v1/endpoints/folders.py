@@ -23,6 +23,11 @@ def create_folder(payload: FolderCreate, service: FolderServiceDep) -> FolderRea
     return service.create_folder(payload)
 
 
+@router.get("/{folder_id}", response_model=FolderRead)
+def get_folder(folder_id: UUID, service: FolderServiceDep) -> FolderRead:
+    return service.get_folder(folder_id)
+
+
 @router.patch("/{folder_id}", response_model=FolderRead)
 def rename_folder(folder_id: UUID, payload: FolderUpdate, service: FolderServiceDep) -> FolderRead:
     return service.rename_folder(folder_id, payload)

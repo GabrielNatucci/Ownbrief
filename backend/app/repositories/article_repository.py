@@ -2,7 +2,7 @@ from typing import Annotated, Any, cast
 from uuid import UUID
 
 from fastapi import Depends
-from sqlalchemy import or_, select, update
+from sqlalchemy import ColumnElement, func, or_, select, update
 from sqlalchemy.engine import CursorResult
 from sqlalchemy.orm import Session
 
@@ -26,27 +26,40 @@ class ArticleRepository:
         limit: int = 50,
         offset: int = 0,
     ) -> list[Article]:
-        stmt = select(Article).order_by(
-            Article.published_at.desc(),
-            Article.created_at.desc(),
+        conditions = self._conditions(
+            feed_id=feed_id,
+            folder_id=folder_id,
+            is_read=is_read,
+            is_favorite=is_favorite,
+            q=q,
         )
-
-        if feed_id is not None:
-            stmt = stmt.where(Article.feed_id == feed_id)
-        if folder_id is not None:
-            stmt = stmt.where(
-                Article.feed_id.in_(select(Feed.id).where(Feed.folder_id == folder_id))
-            )
-        if is_read is not None:
-            stmt = stmt.where(Article.is_read.is_(is_read))
-        if is_favorite is not None:
-            stmt = stmt.where(Article.is_favorite.is_(is_favorite))
-        if q:
-            pattern = f"%{q}%"
-            stmt = stmt.where(or_(Article.title.ilike(pattern), Article.description.ilike(pattern)))
-
-        stmt = stmt.limit(limit).offset(offset)
+        stmt = (
+            select(Article)
+            .where(*conditions)
+            .order_by(Article.published_at.desc(), Article.created_at.desc())
+            .limit(limit)
+            .offset(offset)
+        )
         return list(self.session.scalars(stmt))
+
+    def count_articles(
+        self,
+        *,
+        feed_id: UUID | None = None,
+        folder_id: UUID | None = None,
+        is_read: bool | None = None,
+        is_favorite: bool | None = None,
+        q: str | None = None,
+    ) -> int:
+        conditions = self._conditions(
+            feed_id=feed_id,
+            folder_id=folder_id,
+            is_read=is_read,
+            is_favorite=is_favorite,
+            q=q,
+        )
+        stmt = select(func.count()).select_from(Article).where(*conditions)
+        return self.session.scalar(stmt) or 0
 
     def get(self, article_id: UUID) -> Article | None:
         return self.session.get(Article, article_id)
@@ -82,6 +95,33 @@ class ArticleRepository:
 
         result = cast("CursorResult[Any]", self.session.execute(stmt))
         return result.rowcount or 0
+
+    @staticmethod
+    def _conditions(
+        *,
+        feed_id: UUID | None,
+        folder_id: UUID | None,
+        is_read: bool | None,
+        is_favorite: bool | None,
+        q: str | None,
+    ) -> list[ColumnElement[bool]]:
+        conditions: list[ColumnElement[bool]] = []
+
+        if feed_id is not None:
+            conditions.append(Article.feed_id == feed_id)
+        if folder_id is not None:
+            conditions.append(
+                Article.feed_id.in_(select(Feed.id).where(Feed.folder_id == folder_id))
+            )
+        if is_read is not None:
+            conditions.append(Article.is_read.is_(is_read))
+        if is_favorite is not None:
+            conditions.append(Article.is_favorite.is_(is_favorite))
+        if q:
+            pattern = f"%{q}%"
+            conditions.append(or_(Article.title.ilike(pattern), Article.description.ilike(pattern)))
+
+        return conditions
 
 
 def get_article_repository(db: Annotated[Session, Depends(get_db)]) -> ArticleRepository:
