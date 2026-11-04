@@ -13,6 +13,8 @@ class ArticleRead(BaseModel):
     link: str
     guid: str
     description: str | None
+    author: str | None
+    content: str | None
     published_at: datetime
     is_read: bool
     is_favorite: bool

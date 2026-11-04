@@ -39,6 +39,8 @@ class Article(Base):
     link: Mapped[str] = mapped_column(String(2048))
     guid: Mapped[str] = mapped_column(String(512))
     description: Mapped[str | None] = mapped_column(Text)
+    author: Mapped[str | None] = mapped_column(String(200))
+    content: Mapped[str | None] = mapped_column(Text)
     published_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     is_read: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
     is_favorite: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))

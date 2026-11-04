@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Annotated, Any, cast
 from uuid import UUID
 
@@ -23,6 +24,8 @@ class ArticleRepository:
         is_read: bool | None = None,
         is_favorite: bool | None = None,
         q: str | None = None,
+        published_since: datetime | None = None,
+        published_until: datetime | None = None,
         limit: int = 50,
         offset: int = 0,
     ) -> list[Article]:
@@ -32,6 +35,8 @@ class ArticleRepository:
             is_read=is_read,
             is_favorite=is_favorite,
             q=q,
+            published_since=published_since,
+            published_until=published_until,
         )
         stmt = (
             select(Article)
@@ -50,6 +55,8 @@ class ArticleRepository:
         is_read: bool | None = None,
         is_favorite: bool | None = None,
         q: str | None = None,
+        published_since: datetime | None = None,
+        published_until: datetime | None = None,
     ) -> int:
         conditions = self._conditions(
             feed_id=feed_id,
@@ -57,6 +64,8 @@ class ArticleRepository:
             is_read=is_read,
             is_favorite=is_favorite,
             q=q,
+            published_since=published_since,
+            published_until=published_until,
         )
         stmt = select(func.count()).select_from(Article).where(*conditions)
         return self.session.scalar(stmt) or 0
@@ -104,6 +113,8 @@ class ArticleRepository:
         is_read: bool | None,
         is_favorite: bool | None,
         q: str | None,
+        published_since: datetime | None,
+        published_until: datetime | None,
     ) -> list[ColumnElement[bool]]:
         conditions: list[ColumnElement[bool]] = []
 
@@ -120,6 +131,10 @@ class ArticleRepository:
         if q:
             pattern = f"%{q}%"
             conditions.append(or_(Article.title.ilike(pattern), Article.description.ilike(pattern)))
+        if published_since is not None:
+            conditions.append(Article.published_at >= published_since)
+        if published_until is not None:
+            conditions.append(Article.published_at <= published_until)
 
         return conditions
 

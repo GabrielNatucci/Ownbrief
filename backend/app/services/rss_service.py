@@ -20,6 +20,7 @@ MAX_FEED_BYTES = 5 * 1024 * 1024
 MAX_TITLE = 500
 MAX_LINK = 2048
 MAX_GUID = 512
+MAX_AUTHOR = 200
 
 
 class FeedFetchError(Exception):
@@ -36,6 +37,8 @@ class ParsedArticle:
     title: str
     link: str
     description: str | None
+    author: str | None
+    content: str | None
     published_at: datetime
 
 
@@ -100,6 +103,8 @@ def parse_feed(content: bytes) -> ParsedFeed:
                 title=_clip(title, MAX_TITLE),
                 link=_clip(link, MAX_LINK),
                 description=_clean(entry.get("summary")) or _clean(entry.get("description")),
+                author=_author(entry),
+                content=_content(entry),
                 published_at=_published_at(entry),
             )
         )
@@ -145,6 +150,8 @@ def ingest_articles(session: Session, feed_id: UUID, articles: Sequence[ParsedAr
                         title=article.title,
                         link=article.link,
                         description=article.description,
+                        author=article.author,
+                        content=article.content,
                         published_at=article.published_at,
                     )
                 )
@@ -172,3 +179,26 @@ def _published_at(entry: dict) -> datetime:
         if parsed_time:
             return datetime(*parsed_time[:6], tzinfo=UTC)
     return datetime.now(UTC)
+
+
+def _author(entry: dict) -> str | None:
+    """Extract the author, unwrapping the `email (Name)` form used by RSS 2.0."""
+    raw = _clean(entry.get("author"))
+    if not raw:
+        authors = entry.get("authors") or []
+        if authors and isinstance(authors[0], dict):
+            raw = _clean(authors[0].get("name"))
+    if not raw:
+        return None
+    if raw.endswith(")") and "(" in raw:
+        raw = raw[raw.rindex("(") + 1 : -1]
+    return _clip(raw.strip(), MAX_AUTHOR) or None
+
+
+def _content(entry: dict) -> str | None:
+    """Full content from Atom `content` or RSS `content:encoded`; summary is separate."""
+    for item in entry.get("content") or []:
+        value = _clean(item.get("value"))
+        if value:
+            return value
+    return None

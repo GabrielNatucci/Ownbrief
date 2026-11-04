@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Annotated
 from uuid import UUID
 
@@ -30,6 +31,8 @@ class ArticleService:
         is_read: bool | None = None,
         is_favorite: bool | None = None,
         q: str | None = None,
+        published_since: datetime | None = None,
+        published_until: datetime | None = None,
         limit: int = 50,
         offset: int = 0,
     ) -> ArticleListRead:
@@ -39,6 +42,8 @@ class ArticleService:
             "is_read": is_read,
             "is_favorite": is_favorite,
             "q": q,
+            "published_since": published_since,
+            "published_until": published_until,
         }
         articles = self.repository.list_articles(**filters, limit=limit, offset=offset)
         total = self.repository.count_articles(**filters)

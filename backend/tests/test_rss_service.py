@@ -33,6 +33,15 @@ def test_parse_feed_discards_item_without_link_and_guid(sample_feed_bytes: bytes
     assert all(article.link for article in parsed.articles)
 
 
+def test_parse_feed_extracts_author_and_content(sample_feed_bytes: bytes) -> None:
+    parsed = rss_service.parse_feed(sample_feed_bytes)
+
+    assert parsed.articles[0].author == "Rafael Sato"
+    assert parsed.articles[0].content == "<p>Full body of the first article.</p>"
+    assert parsed.articles[1].author is None
+    assert parsed.articles[1].content is None
+
+
 def test_parse_feed_converts_dates_to_utc(sample_feed_bytes: bytes) -> None:
     parsed = rss_service.parse_feed(sample_feed_bytes)
 

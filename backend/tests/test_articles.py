@@ -113,6 +113,17 @@ def test_list_searches_title_and_description(client, seeded) -> None:
     assert set(titles) == {"Python release", "Unrelated post"}
 
 
+def test_list_filters_by_publication_window(client, seeded) -> None:
+    since = (datetime.now(UTC) - timedelta(minutes=90)).isoformat()
+    until = since
+
+    newer = list_payload(client, published_since=since)
+    older = list_payload(client, published_until=until)
+
+    assert newer["total"] == 2
+    assert older["total"] == 1
+
+
 def test_list_paginates(client, seeded) -> None:
     assert len(list_payload(client, limit=2)["items"]) == 2
     assert len(list_payload(client, limit=2, offset=2)["items"]) == 1

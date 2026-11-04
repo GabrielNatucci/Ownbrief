@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Annotated
 from uuid import UUID
 
@@ -24,6 +25,8 @@ def list_articles(
     is_read: Annotated[bool | None, Query()] = None,
     is_favorite: Annotated[bool | None, Query()] = None,
     q: Annotated[str | None, Query(max_length=200)] = None,
+    published_since: Annotated[datetime | None, Query()] = None,
+    published_until: Annotated[datetime | None, Query()] = None,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> ArticleListRead:
@@ -33,6 +36,8 @@ def list_articles(
         is_read=is_read,
         is_favorite=is_favorite,
         q=q,
+        published_since=published_since,
+        published_until=published_until,
         limit=limit,
         offset=offset,
     )
