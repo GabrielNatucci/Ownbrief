@@ -20,7 +20,8 @@ apenas CRUD.
 - Organização de feeds em pastas, com contadores de feeds e de não lidos
 - Sincronização de um feed ou de todos, isolada por feed: a falha de um não interrompe os demais
 - Estado de cada feed: última sincronização bem-sucedida e último erro
-- Artigos com filtros por feed, pasta, lido, favorito e busca textual, com paginação
+- Artigos com filtros por feed, pasta, lido, favorito, busca textual e período de publicação, com paginação
+- Leitura com autor e conteúdo completo quando o feed publica `content`/`content:encoded`
 - Marcar como lido/não lido e favorito, individualmente ou em lote (por feed, pasta ou ids)
 - Estatísticas para dashboard: totais, não lidos, favoritos, feeds em erro e último sync
 - Healthcheck que verifica o banco de dados, não só o processo
@@ -148,6 +149,7 @@ Histórico atual:
 | `0001_create_folders` | tabela `folders` |
 | `0002_create_feeds` | tabela `feeds` + FK para pastas |
 | `0003_create_articles` | tabela `articles` + FK para feeds + índices |
+| `0004_add_article_author_content` | colunas `author` e `content` em `articles` |
 
 A API aplica `alembic upgrade head` no entrypoint do container. `alembic check` não
 aponta divergência entre os models e o banco.
