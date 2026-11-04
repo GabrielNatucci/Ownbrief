@@ -208,6 +208,11 @@ Códigos usados: `400` documento que não é RSS/Atom, `404` recurso inexistente
 - **Frontend ainda não implementado**: as funcionalidades acima são acessíveis via API e
   documentação interativa.
 
+## Documentação adicional
+
+- [`docs/frontend.md`](docs/frontend.md) — plano de implementação do frontend: stack,
+  rotas, componentes, estados, tokens e fases com critério de aceite.
+
 ## Vídeo demonstrativo
 
 <!-- Substituir pelo link do vídeo antes da entrega -->
