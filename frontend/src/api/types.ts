@@ -33,6 +33,10 @@ export interface Feed {
   last_synced_at: string | null;
   last_error: string | null;
   created_at: string;
+}
+
+/** Listing only: the create and detail endpoints do not return counters. */
+export interface FeedWithCounts extends Feed {
   unread_count: number;
 }
 

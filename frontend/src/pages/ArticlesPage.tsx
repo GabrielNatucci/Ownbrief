@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { setFavorite, setRead } from '../api/articles';
 import { errorMessage } from '../api/client';
 import { syncAllFeeds } from '../api/feeds';
@@ -29,6 +29,7 @@ const SEARCH_DEBOUNCE_MS = 300;
 
 export function ArticlesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
   const view = parseViewState(searchParams.toString());
 
   const [query, setQuery] = useState(view.q);
@@ -257,7 +258,7 @@ export function ArticlesPage() {
           onFeedSelect={(feedId) =>
             updateView({ feedId, folderId: undefined, articleId: undefined })
           }
-          onAddFeed={() => updateView({})}
+          onAddFeed={() => navigate('/manage/feeds')}
           onRetry={() => {
             feeds.reload();
             folders.reload();

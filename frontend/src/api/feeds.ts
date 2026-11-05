@@ -1,5 +1,11 @@
 import { buildQuery, request } from './client';
-import type { Feed, FeedSyncResult, FeedSyncSummary, UUID } from './types';
+import type {
+  Feed,
+  FeedSyncResult,
+  FeedSyncSummary,
+  FeedWithCounts,
+  UUID
+} from './types';
 
 export interface CreateFeedPayload {
   url: string;
@@ -12,8 +18,10 @@ export interface UpdateFeedPayload {
   folder_id?: UUID | null;
 }
 
-export function listFeeds(folderId?: UUID): Promise<Feed[]> {
-  return request<Feed[]>(`/feeds${buildQuery({ folder_id: folderId })}`);
+export function listFeeds(folderId?: UUID): Promise<FeedWithCounts[]> {
+  return request<FeedWithCounts[]>(
+    `/feeds${buildQuery({ folder_id: folderId })}`
+  );
 }
 
 export function getFeed(feedId: UUID): Promise<Feed> {

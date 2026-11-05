@@ -1,10 +1,10 @@
-import type { Feed, Folder, Stats } from '../../api/types';
+import type { FeedWithCounts, Folder, Stats } from '../../api/types';
 import type { ArticleFilter } from '../../lib/query';
 
 export interface SidebarProps {
   stats: Stats | null;
   folders: Folder[];
-  feeds: Feed[];
+  feeds: FeedWithCounts[];
   activeFilter: ArticleFilter;
   activeFolderId?: string;
   activeFeedId?: string;
