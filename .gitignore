@@ -11,3 +11,9 @@ htmlcov/
 # Local-only
 AGENTS.MD
 .vscode/
+
+# Frontend
+node_modules/
+dist/
+playwright-report/
+test-results/

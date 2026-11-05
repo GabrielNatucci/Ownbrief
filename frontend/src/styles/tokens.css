@@ -1,0 +1,35 @@
+:root {
+  --color-brand: #007aff;
+  --color-surface: #ffffff;
+  --color-surface-sidebar: #f5f5f7;
+  --color-surface-raised: #fafafc;
+  --color-text-primary: #1d1d1f;
+  --color-text-body: #2c2c2e;
+  --color-text-secondary: #8e8e8f;
+  --color-warning: #ff9500;
+  --color-border: #e5e5ea;
+  --color-divider: #f0f0f4;
+
+  --radius-control: 7px;
+  --radius-card: 8px;
+
+  --w-sidebar: 256px;
+  --w-list: 384px;
+  --h-header: 49px;
+
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
+
+  --text-xs: 10px;
+  --text-sm: 11px;
+  --text-base: 12px;
+  --text-md: 14px;
+  --text-lg: 15px;
+  --text-title: 30px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+}
