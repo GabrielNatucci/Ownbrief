@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const API = 'http://localhost:8000/api/v1';
+const API = 'http://127.0.0.1:8000/api/v1';
 
 test('invalid url is rejected with a readable message', async ({ page }) => {
   await page.goto('/manage/feeds');

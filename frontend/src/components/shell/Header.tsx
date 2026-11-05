@@ -1,6 +1,6 @@
 import { relativeTime } from '../../lib/format';
 import { type ArticleFilter, FILTERS } from '../../lib/query';
-import { PanelIcon, SearchIcon, SyncIcon } from '../ui/icons';
+import { CheckAllIcon, PanelIcon, SearchIcon, SyncIcon } from '../ui/icons';
 import styles from './Header.module.css';
 
 export interface HeaderProps {
@@ -11,6 +11,11 @@ export interface HeaderProps {
   onSync: () => void;
   syncing: boolean;
   lastSyncedAt: string | null;
+  online?: boolean;
+  markAllBusy?: boolean;
+  markAllDisabled?: boolean;
+  markAllHint?: string;
+  onMarkAllRead?: () => void;
   searchInputRef?: React.RefObject<HTMLInputElement>;
 }
 
@@ -24,6 +29,11 @@ export function Header({
   onSync,
   syncing,
   lastSyncedAt,
+  online = true,
+  markAllBusy = false,
+  markAllDisabled = false,
+  markAllHint,
+  onMarkAllRead,
   searchInputRef
 }: HeaderProps) {
   return (
@@ -77,6 +87,21 @@ export function Header({
           />
           <kbd className={styles.kbd}>⌘K</kbd>
         </div>
+
+        {onMarkAllRead && (
+          <button
+            type="button"
+            className={styles.iconButton}
+            aria-label="Marcar todos como lidos"
+            title={markAllHint}
+            disabled={markAllDisabled || markAllBusy}
+            onClick={onMarkAllRead}
+          >
+            <CheckAllIcon />
+          </button>
+        )}
+
+        {!online && <span className={styles.offline}>API offline</span>}
         <span className={styles.syncedAt}>
           {lastSyncedAt
             ? `sincronizado ${relativeTime(lastSyncedAt)}`

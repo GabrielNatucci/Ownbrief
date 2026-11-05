@@ -70,7 +70,7 @@ test('deep link opens an article outside the current page', async ({
   page
 }) => {
   const response = await page.request.get(
-    'http://localhost:8000/api/v1/articles?limit=1&offset=60'
+    'http://127.0.0.1:8000/api/v1/articles?limit=1&offset=60'
   );
   const body = (await response.json()) as {
     items: { id: string; title: string }[];

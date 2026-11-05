@@ -19,6 +19,21 @@
   background: var(--color-hover);
 }
 
+.iconButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.offline {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #fff4e5;
+  color: #a9691f;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .center {
   display: flex;
   align-items: center;

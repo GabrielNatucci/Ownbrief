@@ -119,3 +119,12 @@ export function TextSizeIcon({ size = 15, className }: IconProps) {
     </svg>
   );
 }
+
+export function CheckAllIcon({ size = 14, className }: IconProps) {
+  return (
+    <svg {...base(size)} aria-hidden="true" className={className}>
+      <path d="M1.8 8.4L4 10.6l4.2-4.2" />
+      <path d="M7.8 10.2l.6.6 5.8-5.8" />
+    </svg>
+  );
+}

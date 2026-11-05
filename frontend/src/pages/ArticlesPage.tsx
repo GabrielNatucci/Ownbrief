@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { setFavorite, setRead } from '../api/articles';
+import { markAllRead, setFavorite, setRead } from '../api/articles';
 import { errorMessage } from '../api/client';
 import { syncAllFeeds } from '../api/feeds';
 import type { Article } from '../api/types';
@@ -13,6 +13,7 @@ import { useArticle } from '../hooks/useArticle';
 import { useArticles } from '../hooks/useArticles';
 import { useFeeds } from '../hooks/useFeeds';
 import { useFolders } from '../hooks/useFolders';
+import { useHealth } from '../hooks/useHealth';
 import { useStats } from '../hooks/useStats';
 import { useTextScale } from '../hooks/useTextScale';
 import {
@@ -34,6 +35,7 @@ export function ArticlesPage() {
 
   const [query, setQuery] = useState(view.q);
   const [syncing, setSyncing] = useState(false);
+  const [markAllBusy, setMarkAllBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const searchTimer = useRef<number | undefined>(undefined);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -44,6 +46,7 @@ export function ArticlesPage() {
   const folders = useFolders();
   const stats = useStats();
   const today = useArticles({ publishedSince: startOfTodayUtc(), limit: 1 });
+  const health = useHealth();
   const { scale, cycle: cycleScale } = useTextScale();
 
   const updateView = useCallback(
@@ -141,6 +144,34 @@ export function ArticlesPage() {
     [patchArticle, reloadCounters]
   );
 
+  const markAllDisabled = view.filter === 'favorites' || view.q.length > 0;
+  const markAllHint =
+    view.filter === 'favorites'
+      ? 'Indisponível no filtro Favoritos'
+      : view.q
+        ? 'Indisponível durante a busca'
+        : 'Marcar os artigos do recorte atual como lidos';
+
+  const handleMarkAllRead = async () => {
+    setMarkAllBusy(true);
+    setMessage(null);
+    try {
+      const scope = view.feedId
+        ? { feed_id: view.feedId }
+        : view.folderId
+          ? { folder_id: view.folderId }
+          : { article_ids: items.map((article) => article.id) };
+      const result = await markAllRead(scope);
+      articles.reload();
+      reloadCounters();
+      setMessage(`${result.updated} artigos marcados como lidos.`);
+    } catch (cause) {
+      setMessage(errorMessage(cause));
+    } finally {
+      setMarkAllBusy(false);
+    }
+  };
+
   const toggleFavorite = useCallback(
     async (article: Article) => {
       const nextFavorite = !article.is_favorite;
@@ -235,6 +266,11 @@ export function ArticlesPage() {
           onSync={handleSync}
           syncing={syncing}
           lastSyncedAt={stats.data?.last_synced_at ?? null}
+          online={health.online}
+          markAllBusy={markAllBusy}
+          markAllDisabled={markAllDisabled}
+          markAllHint={markAllHint}
+          onMarkAllRead={() => void handleMarkAllRead()}
           searchInputRef={searchInputRef}
         />
       }
