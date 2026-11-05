@@ -1,4 +1,4 @@
-import { AppShell } from "../components/shell/AppShell";
+import { AppShell } from '../components/shell/AppShell';
 
 export function ArticlesPage() {
   return (

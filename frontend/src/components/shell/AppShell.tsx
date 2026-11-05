@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import styles from "./AppShell.module.css";
+import type { ReactNode } from 'react';
+import styles from './AppShell.module.css';
 
 interface AppShellProps {
   sidebar: ReactNode;
@@ -8,7 +8,12 @@ interface AppShellProps {
   sidebarOpen?: boolean;
 }
 
-export function AppShell({ sidebar, list, reader, sidebarOpen = false }: AppShellProps) {
+export function AppShell({
+  sidebar,
+  list,
+  reader,
+  sidebarOpen = false
+}: AppShellProps) {
   return (
     <div className={styles.shell}>
       <header className={styles.header}>
@@ -18,7 +23,7 @@ export function AppShell({ sidebar, list, reader, sidebarOpen = false }: AppShel
       </header>
 
       <aside
-        className={`${styles.sidebar} ${sidebarOpen ? styles.sidebarOpen : ""}`}
+        className={`${styles.sidebar} ${sidebarOpen ? styles.sidebarOpen : ''}`}
         aria-label="Filtros, feeds e pastas"
       >
         {sidebar}
