@@ -1,4 +1,4 @@
-import { Pencil, Trash2 } from 'lucide-react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useI18n } from '../../i18n';
 import { feedMonogram } from '../../lib/monogram';
@@ -49,6 +49,7 @@ export function Sidebar({
   onRenameFolder,
   onDeleteFolder,
   onMoveFeed,
+  onCreateFolder,
   onRetry
 }: SidebarProps) {
   const { t } = useI18n();
@@ -184,7 +185,18 @@ export function Sidebar({
         </section>
 
         <section className={styles.group} aria-label={t('sidebar.folders')}>
-          <h2 className={styles.groupTitle}>{t('sidebar.folders')}</h2>
+          <div className={`${styles.groupHeader} ${styles.groupHeaderLead}`}>
+            <button
+              type="button"
+              className={styles.addFolder}
+              aria-label={t('folderPage.createTitle')}
+              title={t('folderPage.createTitle')}
+              onClick={onCreateFolder}
+            >
+              <Plus size={12} strokeWidth={2.5} />
+            </button>
+            <h2 className={styles.groupTitle}>{t('sidebar.folders')}</h2>
+          </div>
 
           {folders.length === 0 && !loading && (
             <p className={styles.empty}>{t('sidebar.noFolders')}</p>

@@ -1,50 +1,60 @@
 import { useEffect, useRef, useState } from 'react';
 import { ApiError, errorMessage } from '../../api/client';
-import { renameFolder } from '../../api/folders';
+import { createFolder, renameFolder } from '../../api/folders';
 import type { Folder } from '../../api/types';
 import { useI18n } from '../../i18n';
-import styles from './RenameFolderDialog.module.css';
+import styles from './FolderDialog.module.css';
 
-interface RenameFolderDialogProps {
-  folder: Folder | null;
+interface FolderDialogProps {
+  open: boolean;
+  folder?: Folder | null;
   onClose: () => void;
   onSaved: () => void;
 }
 
-export function RenameFolderDialog({
-  folder,
+export function FolderDialog({
+  open,
+  folder = null,
   onClose,
   onSaved
-}: RenameFolderDialogProps) {
+}: FolderDialogProps) {
   const { t } = useI18n();
+  const editing = folder !== null;
   const [name, setName] = useState(folder?.name ?? '');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (!folder) return;
-    setName(folder.name);
+    if (!open) return;
+    setName(folder?.name ?? '');
     setError(null);
     inputRef.current?.focus();
-    inputRef.current?.select();
-  }, [folder]);
+    if (editing) {
+      inputRef.current?.select();
+    }
+  }, [open, folder, editing]);
 
-  if (!folder) {
+  if (!open) {
     return null;
   }
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     const value = name.trim();
+
     if (!value) {
-      setError(t('folderPage.createPlaceholder'));
+      setError(t('folderPage.emptyName'));
       return;
     }
 
     setBusy(true);
     try {
-      await renameFolder(folder.id, value);
+      if (folder) {
+        await renameFolder(folder.id, value);
+      } else {
+        await createFolder(value);
+      }
       onSaved();
       onClose();
     } catch (cause) {
@@ -67,21 +77,26 @@ export function RenameFolderDialog({
         }
       }}
     >
-      <dialog open className={styles.dialog} aria-labelledby="rename-title">
+      <dialog open className={styles.dialog} aria-labelledby="folder-title">
         <form onSubmit={submit}>
-          <h2 id="rename-title" className={styles.title}>
-            {t('folderPage.renameTitle')}
+          <h2 id="folder-title" className={styles.title}>
+            {editing
+              ? t('folderPage.renameTitle')
+              : t('folderPage.createTitle')}
           </h2>
 
-          <label className="visually-hidden" htmlFor="rename-folder-name">
-            {t('folderPage.renameLabel', { name: folder.name })}
+          <label className="visually-hidden" htmlFor="folder-name-input">
+            {editing
+              ? t('folderPage.renameLabel', { name: folder.name })
+              : t('folderPage.createLabel')}
           </label>
           <input
             ref={inputRef}
-            id="rename-folder-name"
+            id="folder-name-input"
             className={styles.input}
             value={name}
             onChange={(event) => setName(event.target.value)}
+            placeholder={t('folderPage.createPlaceholder')}
             onKeyDown={(event) => {
               if (event.key === 'Escape') {
                 event.preventDefault();
@@ -106,7 +121,7 @@ export function RenameFolderDialog({
               {t('common.cancel')}
             </button>
             <button type="submit" className={styles.primary} disabled={busy}>
-              {t('folderPage.save')}
+              {editing ? t('folderPage.save') : t('folderPage.createAction')}
             </button>
           </div>
         </form>

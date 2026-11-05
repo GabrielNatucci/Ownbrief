@@ -11,7 +11,7 @@ import { ArticleList } from '../components/list/ArticleList';
 import { Reader } from '../components/reader/Reader';
 import { AppShell } from '../components/shell/AppShell';
 import { Header } from '../components/shell/Header';
-import { RenameFolderDialog } from '../components/sidebar/RenameFolderDialog';
+import { FolderDialog } from '../components/sidebar/FolderDialog';
 import { Sidebar } from '../components/sidebar/Sidebar';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { useArticle } from '../hooks/useArticle';
@@ -42,7 +42,9 @@ export function ArticlesPage() {
   const [syncing, setSyncing] = useState(false);
   const [markAllBusy, setMarkAllBusy] = useState(false);
   const [addFeedOpen, setAddFeedOpen] = useState(false);
-  const [renamingFolder, setRenamingFolder] = useState<Folder | null>(null);
+  const [folderDialog, setFolderDialog] = useState<{
+    folder: Folder | null;
+  } | null>(null);
   const [deletingFolder, setDeletingFolder] = useState<Folder | null>(null);
   const [folderBusy, setFolderBusy] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(() => {
@@ -347,7 +349,8 @@ export function ArticlesPage() {
               updateView({ feedId, folderId: undefined, articleId: undefined })
             }
             onAddFeed={() => setAddFeedOpen(true)}
-            onRenameFolder={(folder) => setRenamingFolder(folder)}
+            onRenameFolder={(folder) => setFolderDialog({ folder })}
+            onCreateFolder={() => setFolderDialog({ folder: null })}
             onDeleteFolder={(folder) => setDeletingFolder(folder)}
             onMoveFeed={(feedId, folderId) => {
               void (async () => {
@@ -431,9 +434,10 @@ export function ArticlesPage() {
         onFolderCreated={() => folders.reload()}
       />
 
-      <RenameFolderDialog
-        folder={renamingFolder}
-        onClose={() => setRenamingFolder(null)}
+      <FolderDialog
+        open={folderDialog !== null}
+        folder={folderDialog?.folder ?? null}
+        onClose={() => setFolderDialog(null)}
         onSaved={() => folders.reload()}
       />
 

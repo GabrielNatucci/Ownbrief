@@ -42,7 +42,7 @@ test('renames a folder from the sidebar', async ({ page }) => {
 test('reports a duplicated name when renaming', async ({ page }) => {
   const first = `E2E Dup A ${Date.now()}`;
   const second = `E2E Dup B ${Date.now()}`;
-  await createFolder(page, first);
+  const origin = await createFolder(page, first);
   const target = await createFolder(page, second);
 
   await page.goto('/articles');
@@ -58,6 +58,7 @@ test('reports a duplicated name when renaming', async ({ page }) => {
 
   await dialog.getByRole('button', { name: 'Cancelar' }).click();
   await page.request.delete(`${API}/folders/${target.id}`);
+  await page.request.delete(`${API}/folders/${origin.id}`);
 });
 
 test('deletes a folder after confirmation', async ({ page }) => {
@@ -119,4 +120,50 @@ test('creates a folder from the add feed modal', async ({ page }) => {
   if (created) {
     await page.request.delete(`${API}/folders/${created.id}`);
   }
+});
+
+test('creates a folder from the plus in the folders header', async ({
+  page
+}) => {
+  const name = `E2E Plus ${Date.now()}`;
+
+  await page.goto('/articles');
+  await page
+    .getByRole('complementary', { name: /Filtros/ })
+    .getByRole('button', { name: 'Nova pasta' })
+    .click();
+
+  const dialog = page.getByRole('dialog');
+  await expect(
+    dialog.getByRole('heading', { name: 'Nova pasta' })
+  ).toBeVisible();
+  await expect(dialog.getByLabel('Nome da nova pasta')).toHaveValue('');
+
+  await dialog.getByLabel('Nome da nova pasta').fill(name);
+  await dialog.getByRole('button', { name: 'Criar pasta' }).click();
+
+  await expect(folderRow(page, name)).toBeVisible();
+
+  const folders = (await (await page.request.get(`${API}/folders`)).json()) as {
+    id: string;
+    name: string;
+  }[];
+  const created = folders.find((folder) => folder.name === name);
+  if (created) {
+    await page.request.delete(`${API}/folders/${created.id}`);
+  }
+});
+
+test('rejects an empty name in the create dialog', async ({ page }) => {
+  await page.goto('/articles');
+  await page
+    .getByRole('complementary', { name: /Filtros/ })
+    .getByRole('button', { name: 'Nova pasta' })
+    .click();
+
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Criar pasta' }).click();
+
+  await expect(dialog.getByRole('alert')).toContainText('Informe o nome');
+  await dialog.getByRole('button', { name: 'Cancelar' }).click();
 });
