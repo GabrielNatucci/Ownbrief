@@ -1,7 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { setFavorite, setRead } from '../api/articles';
 import { errorMessage } from '../api/client';
 import { syncAllFeeds } from '../api/feeds';
+import type { Article } from '../api/types';
+import { ArticleList } from '../components/list/ArticleList';
 import { AppShell } from '../components/shell/AppShell';
 import { Header } from '../components/shell/Header';
 import { Sidebar } from '../components/sidebar/Sidebar';
@@ -9,8 +12,10 @@ import { useArticles } from '../hooks/useArticles';
 import { useFeeds } from '../hooks/useFeeds';
 import { useFolders } from '../hooks/useFolders';
 import { useStats } from '../hooks/useStats';
+import { formatDateTime, plainText } from '../lib/format';
 import {
   type ArticleViewState,
+  filterLabel,
   parseViewState,
   startOfTodayUtc,
   toArticleFilters,
@@ -18,17 +23,7 @@ import {
 } from '../lib/query';
 import styles from './ArticlesPage.module.css';
 
-const SKELETON_ROWS = [1, 2, 3, 4, 5];
 const SEARCH_DEBOUNCE_MS = 300;
-
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleString('pt-BR', {
-    day: '2-digit',
-    month: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit'
-  });
-}
 
 export function ArticlesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -36,8 +31,9 @@ export function ArticlesPage() {
 
   const [query, setQuery] = useState(view.q);
   const [syncing, setSyncing] = useState(false);
-  const [syncError, setSyncError] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
   const searchTimer = useRef<number | undefined>(undefined);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   const articles = useArticles(toArticleFilters(view));
   const feeds = useFeeds(view.folderId);
@@ -60,6 +56,43 @@ export function ArticlesPage() {
     setQuery(view.q);
   }, [view.q]);
 
+  const feedTitles = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const feed of allFeeds.data ?? []) {
+      map.set(feed.id, feed.title);
+    }
+    return map;
+  }, [allFeeds.data]);
+
+  const items = articles.data?.items ?? [];
+  const selected = view.articleId
+    ? (items.find((article) => article.id === view.articleId) ?? null)
+    : null;
+
+  const reloadCounters = useCallback(() => {
+    stats.reload();
+    feeds.reload();
+    allFeeds.reload();
+    folders.reload();
+    today.reload();
+  }, [stats, feeds, allFeeds, folders, today]);
+
+  const patchArticle = useCallback(
+    (articleId: string, patch: Partial<Article>) => {
+      articles.mutate((current) =>
+        current
+          ? {
+              ...current,
+              items: current.items.map((article) =>
+                article.id === articleId ? { ...article, ...patch } : article
+              )
+            }
+          : current
+      );
+    },
+    [articles]
+  );
+
   const handleQueryChange = (value: string) => {
     setQuery(value);
     window.clearTimeout(searchTimer.current);
@@ -70,24 +103,114 @@ export function ArticlesPage() {
 
   const handleSync = async () => {
     setSyncing(true);
-    setSyncError(null);
+    setMessage(null);
     try {
       await syncAllFeeds();
       articles.reload();
-      feeds.reload();
-      allFeeds.reload();
-      folders.reload();
-      stats.reload();
-      today.reload();
+      reloadCounters();
     } catch (cause) {
-      setSyncError(errorMessage(cause));
+      setMessage(errorMessage(cause));
     } finally {
       setSyncing(false);
     }
   };
 
+  const toggleRead = useCallback(
+    async (article: Article) => {
+      const nextRead = !article.is_read;
+      patchArticle(article.id, { is_read: nextRead });
+
+      try {
+        await setRead(article.id, nextRead);
+        reloadCounters();
+      } catch (cause) {
+        patchArticle(article.id, { is_read: article.is_read });
+        setMessage(errorMessage(cause));
+      }
+    },
+    [patchArticle, reloadCounters]
+  );
+
+  const toggleFavorite = useCallback(
+    async (article: Article) => {
+      const nextFavorite = !article.is_favorite;
+      patchArticle(article.id, { is_favorite: nextFavorite });
+
+      try {
+        await setFavorite(article.id, nextFavorite);
+        reloadCounters();
+      } catch (cause) {
+        patchArticle(article.id, { is_favorite: article.is_favorite });
+        setMessage(errorMessage(cause));
+      }
+    },
+    [patchArticle, reloadCounters]
+  );
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const typing =
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target?.isContentEditable === true;
+
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        searchInputRef.current?.focus();
+        return;
+      }
+
+      if (typing) {
+        return;
+      }
+
+      if (event.key === 'Escape') {
+        updateView({ articleId: undefined });
+        return;
+      }
+
+      if (event.key === 'j' || event.key === 'k') {
+        if (items.length === 0) return;
+        const currentIndex = items.findIndex(
+          (article) => article.id === view.articleId
+        );
+        const step = event.key === 'j' ? 1 : -1;
+        const nextIndex =
+          currentIndex === -1
+            ? 0
+            : Math.min(items.length - 1, Math.max(0, currentIndex + step));
+        event.preventDefault();
+        updateView({ articleId: items[nextIndex]?.id });
+        return;
+      }
+
+      const article = items.find((item) => item.id === view.articleId);
+      if (!article) return;
+
+      if (event.key === 'm') {
+        event.preventDefault();
+        void toggleRead(article);
+      }
+      if (event.key === 's') {
+        event.preventDefault();
+        void toggleFavorite(article);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [items, view.articleId, updateView, toggleRead, toggleFavorite]);
+
   const sidebarError = feeds.error ?? folders.error ?? stats.error;
   const sidebarLoading = feeds.loading || folders.loading;
+
+  const listTitle = view.feedId
+    ? (feedTitles.get(view.feedId) ?? filterLabel(view.filter))
+    : view.folderId
+      ? (folders.data?.find((folder) => folder.id === view.folderId)?.name ??
+        filterLabel(view.filter))
+      : filterLabel(view.filter);
 
   return (
     <AppShell
@@ -102,6 +225,7 @@ export function ArticlesPage() {
           onSync={handleSync}
           syncing={syncing}
           lastSyncedAt={stats.data?.last_synced_at ?? null}
+          searchInputRef={searchInputRef}
         />
       }
       sidebar={
@@ -119,18 +243,10 @@ export function ArticlesPage() {
             updateView({ filter, articleId: undefined })
           }
           onFolderSelect={(folderId) =>
-            updateView({
-              folderId,
-              feedId: undefined,
-              articleId: undefined
-            })
+            updateView({ folderId, feedId: undefined, articleId: undefined })
           }
           onFeedSelect={(feedId) =>
-            updateView({
-              feedId,
-              folderId: undefined,
-              articleId: undefined
-            })
+            updateView({ feedId, folderId: undefined, articleId: undefined })
           }
           onAddFeed={() => updateView({})}
           onRetry={() => {
@@ -141,69 +257,56 @@ export function ArticlesPage() {
         />
       }
       list={
-        <div className={styles.page}>
-          <div className={styles.status}>
-            <span>
-              {articles.data
-                ? `${articles.data.total} artigos · ${articles.data.items.length} nesta página`
-                : 'Carregando…'}
-            </span>
-            <span>{articles.data?.has_more ? 'há mais' : ''}</span>
-          </div>
-
-          {syncError && (
-            <div className={styles.error} role="alert">
-              <p>{syncError}</p>
-            </div>
-          )}
-
-          {articles.loading && (
-            <div aria-busy="true" aria-label="Carregando artigos">
-              {SKELETON_ROWS.map((row) => (
-                <div key={row} className={styles.skeleton} />
-              ))}
-            </div>
-          )}
-
-          {!articles.loading && articles.error && (
-            <div className={styles.error} role="alert">
-              <p>{articles.error}</p>
-              <button
-                type="button"
-                className={styles.retry}
-                onClick={articles.reload}
-              >
-                Tentar novamente
+        <>
+          {message && (
+            <div className={styles.banner} role="alert">
+              <span>{message}</span>
+              <button type="button" onClick={() => setMessage(null)}>
+                Fechar
               </button>
             </div>
           )}
-
-          {!articles.loading &&
-            !articles.error &&
-            articles.data &&
-            articles.data.items.length === 0 && (
-              <p className={styles.empty}>Nenhum artigo encontrado.</p>
-            )}
-
-          {!articles.loading &&
-            !articles.error &&
-            articles.data &&
-            articles.data.items.length > 0 && (
-              <ul className={styles.list}>
-                {articles.data.items.map((article) => (
-                  <li key={article.id} className={styles.item}>
-                    <span className={styles.title}>{article.title}</span>
-                    <span className={styles.meta}>
-                      {formatDate(article.published_at)}
-                      {article.author ? ` · ${article.author}` : ''}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-        </div>
+          <ArticleList
+            articles={items}
+            feedTitles={feedTitles}
+            total={articles.data?.total ?? 0}
+            hasMore={articles.data?.has_more ?? false}
+            loading={articles.loading}
+            error={articles.error}
+            selectedId={view.articleId}
+            filterLabel={listTitle}
+            onSelect={(articleId) => updateView({ articleId })}
+            onToggleFavorite={(article) => void toggleFavorite(article)}
+            onRetry={articles.reload}
+          />
+        </>
       }
-      reader={<p className="placeholder">Selecione um artigo para ler</p>}
+      reader={
+        selected ? (
+          <article className={styles.reader}>
+            <h1 className={styles.readerTitle}>{selected.title}</h1>
+            <p className={styles.readerMeta}>
+              {feedTitles.get(selected.feed_id) ?? 'Feed'}
+              {selected.author ? ` · ${selected.author}` : ''} ·{' '}
+              {formatDateTime(selected.published_at)}
+            </p>
+            <p className={styles.readerBody}>
+              {plainText(selected.content || selected.description) ||
+                'Este feed não publica resumo nem conteúdo.'}
+            </p>
+            <a
+              className={styles.readerLink}
+              href={selected.link}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Abrir no site ↗
+            </a>
+          </article>
+        ) : (
+          <p className="placeholder">Selecione um artigo para ler</p>
+        )
+      }
     />
   );
 }

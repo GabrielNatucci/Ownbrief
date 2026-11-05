@@ -1,68 +1,52 @@
-.page {
-  display: flex;
-  flex-direction: column;
-  min-height: 100%;
-}
-
-.status {
+.banner {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--color-border);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid #ffe2bd;
+  background: #fff4e5;
+  color: #a9691f;
   font-size: var(--text-base);
-  color: var(--color-text-secondary);
 }
 
-.list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.item {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--color-divider);
-}
-
-.title {
-  font-size: var(--text-md);
+.banner button {
+  border: 0;
+  background: transparent;
+  color: var(--color-brand);
+  font-size: var(--text-base);
   font-weight: 600;
-}
-
-.meta {
-  font-size: var(--text-base);
-  color: var(--color-text-secondary);
-}
-
-.skeleton {
-  height: 12px;
-  margin: var(--space-3) var(--space-4);
-  border-radius: var(--radius-control);
-  background: var(--color-divider);
-}
-
-.error {
-  padding: var(--space-4);
-  font-size: var(--text-base);
-  color: var(--color-text-primary);
-}
-
-.retry {
-  margin-top: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  background: var(--color-surface);
   cursor: pointer;
 }
 
-.empty {
-  padding: var(--space-4);
+.reader {
+  padding: var(--space-5);
+}
+
+.readerTitle {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-title);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.readerMeta {
+  margin: 0 0 var(--space-4);
   font-size: var(--text-base);
   color: var(--color-text-secondary);
+}
+
+.readerBody {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: 1.7;
+  color: var(--color-text-body);
+  max-width: 54ch;
+}
+
+.readerLink {
+  display: inline-block;
+  margin-top: var(--space-4);
+  font-size: var(--text-base);
+  font-weight: 600;
 }

@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
 
 test('sidebar shows counters from stats', async ({ page }) => {
   const sidebar = page.getByRole('complementary', {
-    name: 'Filtros, feeds e pastas',
+    name: 'Filtros, feeds e pastas'
   });
 
   await expect(sidebar.getByRole('heading', { name: 'Filtros' })).toBeVisible();
@@ -14,7 +14,7 @@ test('sidebar shows counters from stats', async ({ page }) => {
   await expect(sidebar.getByRole('heading', { name: 'Pastas' })).toBeVisible();
 
   await expect(
-    sidebar.getByRole('button', { name: /Todos os Artigos, \d+ artigos/ }),
+    sidebar.getByRole('button', { name: /Todos os Artigos, \d+ artigos/ })
   ).toBeVisible();
 });
 
@@ -34,7 +34,7 @@ test('search writes the debounced query to the url', async ({ page }) => {
 });
 
 test('selecting a feed filters by it and clears on second click', async ({
-  page,
+  page
 }) => {
   const feeds = page
     .getByRole('complementary', { name: 'Filtros, feeds e pastas' })

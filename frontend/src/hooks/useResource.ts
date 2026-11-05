@@ -6,6 +6,7 @@ export interface Resource<T> {
   loading: boolean;
   error: string | null;
   reload: () => void;
+  mutate: (updater: (current: T | null) => T | null) => void;
 }
 
 type Loader<T> = (signature: string) => Promise<T>;
@@ -34,6 +35,10 @@ export function useResource<T>(
     setToken((current) => current + 1);
   }, []);
 
+  const mutate = useCallback((updater: (current: T | null) => T | null) => {
+    setData((current) => updater(current));
+  }, []);
+
   useEffect(() => {
     let active = true;
     setLoading(true);
@@ -57,5 +62,5 @@ export function useResource<T>(
     };
   }, [signature]);
 
-  return { data, loading, error, reload };
+  return { data, loading, error, reload, mutate };
 }
