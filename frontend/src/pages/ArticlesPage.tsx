@@ -5,14 +5,16 @@ import { errorMessage } from '../api/client';
 import { syncAllFeeds } from '../api/feeds';
 import type { Article } from '../api/types';
 import { ArticleList } from '../components/list/ArticleList';
+import { Reader } from '../components/reader/Reader';
 import { AppShell } from '../components/shell/AppShell';
 import { Header } from '../components/shell/Header';
 import { Sidebar } from '../components/sidebar/Sidebar';
+import { useArticle } from '../hooks/useArticle';
 import { useArticles } from '../hooks/useArticles';
 import { useFeeds } from '../hooks/useFeeds';
 import { useFolders } from '../hooks/useFolders';
 import { useStats } from '../hooks/useStats';
-import { formatDateTime, plainText } from '../lib/format';
+import { useTextScale } from '../hooks/useTextScale';
 import {
   type ArticleViewState,
   filterLabel,
@@ -41,6 +43,7 @@ export function ArticlesPage() {
   const folders = useFolders();
   const stats = useStats();
   const today = useArticles({ publishedSince: startOfTodayUtc(), limit: 1 });
+  const { scale, cycle: cycleScale } = useTextScale();
 
   const updateView = useCallback(
     (patch: Partial<ArticleViewState>) => {
@@ -65,9 +68,15 @@ export function ArticlesPage() {
   }, [allFeeds.data]);
 
   const items = articles.data?.items ?? [];
-  const selected = view.articleId
+  const inList = view.articleId
     ? (items.find((article) => article.id === view.articleId) ?? null)
     : null;
+  const missingId = view.articleId && !inList ? view.articleId : undefined;
+  const fetched = useArticle(missingId);
+  const selected = inList ?? fetched.data;
+  const selectedFeed = allFeeds.data?.find(
+    (feed) => feed.id === selected?.feed_id
+  );
 
   const reloadCounters = useCallback(() => {
     stats.reload();
@@ -283,26 +292,14 @@ export function ArticlesPage() {
       }
       reader={
         selected ? (
-          <article className={styles.reader}>
-            <h1 className={styles.readerTitle}>{selected.title}</h1>
-            <p className={styles.readerMeta}>
-              {feedTitles.get(selected.feed_id) ?? 'Feed'}
-              {selected.author ? ` · ${selected.author}` : ''} ·{' '}
-              {formatDateTime(selected.published_at)}
-            </p>
-            <p className={styles.readerBody}>
-              {plainText(selected.content || selected.description) ||
-                'Este feed não publica resumo nem conteúdo.'}
-            </p>
-            <a
-              className={styles.readerLink}
-              href={selected.link}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Abrir no site ↗
-            </a>
-          </article>
+          <Reader
+            article={selected}
+            feedTitle={feedTitles.get(selected.feed_id) ?? 'Feed'}
+            feedSiteUrl={selectedFeed?.site_url ?? null}
+            scale={scale}
+            onCycleScale={cycleScale}
+            onToggleFavorite={() => void toggleFavorite(selected)}
+          />
         ) : (
           <p className="placeholder">Selecione um artigo para ler</p>
         )

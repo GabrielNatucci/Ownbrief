@@ -110,3 +110,12 @@ export function PanelIcon({ size = 15, className }: IconProps) {
     </svg>
   );
 }
+
+export function TextSizeIcon({ size = 15, className }: IconProps) {
+  return (
+    <svg {...base(size)} aria-hidden="true" className={className}>
+      <path d="M2 12.5L5 4l3 8.5M3 10h4" />
+      <path d="M9.5 12.5L11.5 7l2 5.5M10.3 10.8h2.4" />
+    </svg>
+  );
+}
