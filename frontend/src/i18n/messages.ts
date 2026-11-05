@@ -44,10 +44,8 @@ const ptBR: Messages = {
   'common.cancel': 'Cancelar',
   'common.delete': 'Excluir',
   'common.deleting': 'Excluindo…',
-  'common.save': 'Salvar',
   'common.removeFavorite': 'Remover dos favoritos',
   'common.addFavorite': 'Adicionar aos favoritos',
-  'common.closeMenu': 'Fechar menu',
 
   'list.articlesCount.one': '{count} artigo',
   'list.articlesCount.other': '{count} artigos',
@@ -60,7 +58,6 @@ const ptBR: Messages = {
   'list.syncedCount.other': '{count} artigos sincronizados',
   'list.navigate': 'navegar',
   'list.toggleRead': 'Alternar Lido',
-  'list.footerLabel': 'Artigos',
   'list.markAllDone.one': '{count} artigo marcado como lido.',
   'list.markAllDone.other': '{count} artigos marcados como lidos.',
   'list.selectedAnnounce': 'Artigo selecionado: {title}',
@@ -78,14 +75,6 @@ const ptBR: Messages = {
   'reader.copied': 'Link copiado',
   'reader.back': 'Voltar para a lista',
 
-  'manage.title': 'Gerenciar',
-  'manage.back': '‹ Artigos',
-  'manage.tabsLabel': 'Seções de gerenciamento',
-  'manage.feedsTab': 'Feeds',
-  'manage.foldersTab': 'Pastas',
-  'manage.feedsSection': 'Gerenciar feeds',
-  'manage.foldersSection': 'Gerenciar pastas',
-
   'addFeed.title': 'Novo Feed',
   'addFeed.urlLabel': 'URL do Feed ou Site',
   'addFeed.nameLabel': 'Nome do Feed',
@@ -100,33 +89,9 @@ const ptBR: Messages = {
   'addFeed.emptyUrl': 'Informe a URL do feed.',
   'addFeed.invalidUrl': 'URL inválida: use http:// ou https://.',
   'addFeed.duplicate': 'Este feed já está cadastrado.',
-  'addFeed.success': '"{title}" adicionado.',
-
-  'feedTable.feed': 'Feed',
-  'feedTable.folder': 'Pasta',
-  'feedTable.unread': 'Não lidos',
-  'feedTable.status': 'Estado',
-  'feedTable.actions': 'Ações',
-  'feedTable.neverSynced': 'nunca sincronizado',
-  'feedTable.syncFailed': 'falha no último sync',
-  'feedTable.sync': 'Sincronizar',
-  'feedTable.delete': 'Excluir',
-  'feedTable.empty':
-    'Nenhum feed cadastrado. Use o formulário acima para adicionar o primeiro.',
-  'feedTable.loading': 'Carregando feeds…',
-  'feedTable.folderOf': 'Pasta de {title}',
-  'feedTable.caption': 'Feeds cadastrados, com pasta, não lidos e ações',
-
-  'feedPage.deleteTitle': 'Excluir feed',
-  'feedPage.deleteBody':
-    '"{title}" e todos os seus artigos serão removidos. Esta ação não pode ser desfeita.',
-  'feedPage.deleted': '"{title}" removido junto com seus artigos.',
-  'feedPage.synced': '{title}: {count} novos artigos.',
-  'feedPage.syncFailed': 'Falha ao sincronizar {title}: {error}',
 
   'folderPage.createPlaceholder': 'Nome da pasta',
   'folderPage.createLabel': 'Nome da nova pasta',
-  'folderPage.create': 'Criar pasta',
   'folderPage.rename': 'Renomear',
   'folderPage.deleteFolder': 'Excluir pasta',
   'folderPage.renameTitle': 'Renomear pasta',
@@ -135,10 +100,6 @@ const ptBR: Messages = {
   'folderPage.deleteTitle': 'Excluir pasta',
   'folderPage.deleteBody':
     '"{name}" será removida. Os feeds dessa pasta continuam existindo, sem pasta.',
-  'folderPage.deleted':
-    'Pasta "{name}" removida. Os feeds continuam sem pasta.',
-  'folderPage.counts': '{feeds} feeds · {unread} não lidos',
-  'folderPage.empty': 'Nenhuma pasta criada.',
   'folderPage.renameLabel': 'Novo nome para {name}',
 
   'notFound.title': 'Página não encontrada',
@@ -193,10 +154,8 @@ const en: Messages = {
   'common.cancel': 'Cancel',
   'common.delete': 'Delete',
   'common.deleting': 'Deleting…',
-  'common.save': 'Save',
   'common.removeFavorite': 'Remove from favorites',
   'common.addFavorite': 'Add to favorites',
-  'common.closeMenu': 'Close menu',
 
   'list.articlesCount.one': '{count} article',
   'list.articlesCount.other': '{count} articles',
@@ -209,7 +168,6 @@ const en: Messages = {
   'list.syncedCount.other': '{count} articles synced',
   'list.navigate': 'navigate',
   'list.toggleRead': 'Toggle read',
-  'list.footerLabel': 'Articles',
   'list.markAllDone.one': '{count} article marked as read.',
   'list.markAllDone.other': '{count} articles marked as read.',
   'list.selectedAnnounce': 'Selected article: {title}',
@@ -227,14 +185,6 @@ const en: Messages = {
   'reader.copied': 'Link copied',
   'reader.back': 'Back to the list',
 
-  'manage.title': 'Manage',
-  'manage.back': '‹ Articles',
-  'manage.tabsLabel': 'Management sections',
-  'manage.feedsTab': 'Feeds',
-  'manage.foldersTab': 'Folders',
-  'manage.feedsSection': 'Manage feeds',
-  'manage.foldersSection': 'Manage folders',
-
   'addFeed.title': 'New Feed',
   'addFeed.urlLabel': 'Feed or Site URL',
   'addFeed.nameLabel': 'Feed Name',
@@ -249,32 +199,9 @@ const en: Messages = {
   'addFeed.emptyUrl': 'Enter the feed URL.',
   'addFeed.invalidUrl': 'Invalid URL: use http:// or https://.',
   'addFeed.duplicate': 'This feed is already subscribed.',
-  'addFeed.success': '"{title}" added.',
-
-  'feedTable.feed': 'Feed',
-  'feedTable.folder': 'Folder',
-  'feedTable.unread': 'Unread',
-  'feedTable.status': 'Status',
-  'feedTable.actions': 'Actions',
-  'feedTable.neverSynced': 'never synced',
-  'feedTable.syncFailed': 'last sync failed',
-  'feedTable.sync': 'Sync',
-  'feedTable.delete': 'Delete',
-  'feedTable.empty': 'No feeds yet. Use the form above to add the first one.',
-  'feedTable.loading': 'Loading feeds…',
-  'feedTable.folderOf': 'Folder of {title}',
-  'feedTable.caption': 'Feeds with folder, unread count and actions',
-
-  'feedPage.deleteTitle': 'Delete feed',
-  'feedPage.deleteBody':
-    '"{title}" and all of its articles will be removed. This cannot be undone.',
-  'feedPage.deleted': '"{title}" removed along with its articles.',
-  'feedPage.synced': '{title}: {count} new articles.',
-  'feedPage.syncFailed': 'Failed to sync {title}: {error}',
 
   'folderPage.createPlaceholder': 'Folder name',
   'folderPage.createLabel': 'New folder name',
-  'folderPage.create': 'Create folder',
   'folderPage.rename': 'Rename',
   'folderPage.deleteFolder': 'Delete folder',
   'folderPage.renameTitle': 'Rename folder',
@@ -283,10 +210,6 @@ const en: Messages = {
   'folderPage.deleteTitle': 'Delete folder',
   'folderPage.deleteBody':
     '"{name}" will be removed. Its feeds keep existing, without a folder.',
-  'folderPage.deleted':
-    'Folder "{name}" removed. Its feeds now have no folder.',
-  'folderPage.counts': '{feeds} feeds · {unread} unread',
-  'folderPage.empty': 'No folders yet.',
   'folderPage.renameLabel': 'New name for {name}',
 
   'notFound.title': 'Page not found',
@@ -341,10 +264,8 @@ const es: Messages = {
   'common.cancel': 'Cancelar',
   'common.delete': 'Eliminar',
   'common.deleting': 'Eliminando…',
-  'common.save': 'Guardar',
   'common.removeFavorite': 'Quitar de favoritos',
   'common.addFavorite': 'Añadir a favoritos',
-  'common.closeMenu': 'Cerrar menú',
 
   'list.articlesCount.one': '{count} artículo',
   'list.articlesCount.other': '{count} artículos',
@@ -357,7 +278,6 @@ const es: Messages = {
   'list.syncedCount.other': '{count} artículos sincronizados',
   'list.navigate': 'navegar',
   'list.toggleRead': 'Alternar leído',
-  'list.footerLabel': 'Artículos',
   'list.markAllDone.one': '{count} artículo marcado como leído.',
   'list.markAllDone.other': '{count} artículos marcados como leídos.',
   'list.selectedAnnounce': 'Artículo seleccionado: {title}',
@@ -375,14 +295,6 @@ const es: Messages = {
   'reader.copied': 'Enlace copiado',
   'reader.back': 'Volver a la lista',
 
-  'manage.title': 'Gestionar',
-  'manage.back': '‹ Artículos',
-  'manage.tabsLabel': 'Secciones de gestión',
-  'manage.feedsTab': 'Feeds',
-  'manage.foldersTab': 'Carpetas',
-  'manage.feedsSection': 'Gestionar feeds',
-  'manage.foldersSection': 'Gestionar carpetas',
-
   'addFeed.title': 'Nuevo Feed',
   'addFeed.urlLabel': 'URL del Feed o Sitio',
   'addFeed.nameLabel': 'Nombre del Feed',
@@ -397,33 +309,9 @@ const es: Messages = {
   'addFeed.emptyUrl': 'Indica la URL del feed.',
   'addFeed.invalidUrl': 'URL inválida: usa http:// o https://.',
   'addFeed.duplicate': 'Este feed ya está suscrito.',
-  'addFeed.success': '"{title}" añadido.',
-
-  'feedTable.feed': 'Feed',
-  'feedTable.folder': 'Carpeta',
-  'feedTable.unread': 'No leídos',
-  'feedTable.status': 'Estado',
-  'feedTable.actions': 'Acciones',
-  'feedTable.neverSynced': 'nunca sincronizado',
-  'feedTable.syncFailed': 'falló la última sincronización',
-  'feedTable.sync': 'Sincronizar',
-  'feedTable.delete': 'Eliminar',
-  'feedTable.empty':
-    'Ningún feed registrado. Usa el formulario para añadir el primero.',
-  'feedTable.loading': 'Cargando feeds…',
-  'feedTable.folderOf': 'Carpeta de {title}',
-  'feedTable.caption': 'Feeds con carpeta, no leídos y acciones',
-
-  'feedPage.deleteTitle': 'Eliminar feed',
-  'feedPage.deleteBody':
-    '"{title}" y todos sus artículos se eliminarán. Esta acción no se puede deshacer.',
-  'feedPage.deleted': '"{title}" eliminado junto con sus artículos.',
-  'feedPage.synced': '{title}: {count} artículos nuevos.',
-  'feedPage.syncFailed': 'Error al sincronizar {title}: {error}',
 
   'folderPage.createPlaceholder': 'Nombre de la carpeta',
   'folderPage.createLabel': 'Nombre de la nueva carpeta',
-  'folderPage.create': 'Crear carpeta',
   'folderPage.rename': 'Renombrar',
   'folderPage.deleteFolder': 'Eliminar carpeta',
   'folderPage.renameTitle': 'Renombrar carpeta',
@@ -432,10 +320,6 @@ const es: Messages = {
   'folderPage.deleteTitle': 'Eliminar carpeta',
   'folderPage.deleteBody':
     '"{name}" será eliminada. Sus feeds siguen existiendo, sin carpeta.',
-  'folderPage.deleted':
-    'Carpeta "{name}" eliminada. Sus feeds quedan sin carpeta.',
-  'folderPage.counts': '{feeds} feeds · {unread} no leídos',
-  'folderPage.empty': 'Ninguna carpeta creada.',
   'folderPage.renameLabel': 'Nuevo nombre para {name}',
 
   'notFound.title': 'Página no encontrada',
