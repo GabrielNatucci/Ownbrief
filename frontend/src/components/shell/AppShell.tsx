@@ -7,6 +7,8 @@ interface AppShellProps {
   list: ReactNode;
   reader: ReactNode;
   sidebarOpen?: boolean;
+  view?: 'list' | 'reader';
+  onCloseSidebar?: () => void;
 }
 
 export function AppShell({
@@ -14,13 +16,25 @@ export function AppShell({
   sidebar,
   list,
   reader,
-  sidebarOpen = false
+  sidebarOpen = false,
+  view = 'list',
+  onCloseSidebar
 }: AppShellProps) {
   return (
-    <div className={styles.shell}>
+    <div className={styles.shell} data-view={view}>
       <header className={styles.header}>{header}</header>
 
+      {sidebarOpen && (
+        <button
+          type="button"
+          className={styles.backdrop}
+          aria-label="Fechar menu"
+          onClick={onCloseSidebar}
+        />
+      )}
+
       <aside
+        id="app-sidebar"
         className={`${styles.sidebar} ${sidebarOpen ? styles.sidebarOpen : ''}`}
         aria-label="Filtros, feeds e pastas"
       >

@@ -16,6 +16,8 @@ export interface HeaderProps {
   markAllDisabled?: boolean;
   markAllHint?: string;
   onMarkAllRead?: () => void;
+  sidebarOpen?: boolean;
+  onToggleSidebar?: () => void;
   searchInputRef?: React.RefObject<HTMLInputElement>;
 }
 
@@ -34,6 +36,8 @@ export function Header({
   markAllDisabled = false,
   markAllHint,
   onMarkAllRead,
+  sidebarOpen = false,
+  onToggleSidebar,
   searchInputRef
 }: HeaderProps) {
   return (
@@ -41,7 +45,10 @@ export function Header({
       <button
         type="button"
         className={styles.iconButton}
-        aria-label="Recolher painel"
+        aria-label={sidebarOpen ? 'Recolher painel' : 'Abrir painel'}
+        aria-expanded={sidebarOpen}
+        aria-controls="app-sidebar"
+        onClick={onToggleSidebar}
       >
         <PanelIcon />
       </button>

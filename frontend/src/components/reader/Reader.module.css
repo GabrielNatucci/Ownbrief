@@ -16,6 +16,17 @@
   color: var(--color-text-secondary);
 }
 
+.back {
+  display: none;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--color-brand);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
 .feedChip {
   padding: 2px 6px;
   border-radius: 4px;
@@ -133,4 +144,18 @@
   font-size: var(--text-base);
   font-weight: 600;
   cursor: pointer;
+}
+
+@media (max-width: 819px) {
+  .back {
+    display: block;
+  }
+
+  .scroll {
+    padding: var(--space-4);
+  }
+
+  .title {
+    font-size: 22px;
+  }
 }

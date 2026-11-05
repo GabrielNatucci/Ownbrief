@@ -36,6 +36,7 @@ export function ArticlesPage() {
   const [query, setQuery] = useState(view.q);
   const [syncing, setSyncing] = useState(false);
   const [markAllBusy, setMarkAllBusy] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const searchTimer = useRef<number | undefined>(undefined);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -55,6 +56,10 @@ export function ArticlesPage() {
       setSearchParams(new URLSearchParams(toSearchString(next).slice(1)), {
         replace: true
       });
+
+      if (patch.filter || patch.feedId || patch.folderId) {
+        setSidebarOpen(false);
+      }
     },
     [view, setSearchParams]
   );
@@ -255,6 +260,9 @@ export function ArticlesPage() {
 
   return (
     <AppShell
+      sidebarOpen={sidebarOpen}
+      view={selected ? 'reader' : 'list'}
+      onCloseSidebar={() => setSidebarOpen(false)}
       header={
         <Header
           filter={view.filter}
@@ -271,6 +279,8 @@ export function ArticlesPage() {
           markAllDisabled={markAllDisabled}
           markAllHint={markAllHint}
           onMarkAllRead={() => void handleMarkAllRead()}
+          sidebarOpen={sidebarOpen}
+          onToggleSidebar={() => setSidebarOpen((current) => !current)}
           searchInputRef={searchInputRef}
         />
       }
@@ -304,6 +314,9 @@ export function ArticlesPage() {
       }
       list={
         <>
+          <p className="visually-hidden" aria-live="polite">
+            {selected ? `Artigo selecionado: ${selected.title}` : ''}
+          </p>
           {message && (
             <div className={styles.banner} role="alert">
               <span>{message}</span>
@@ -336,6 +349,7 @@ export function ArticlesPage() {
             scale={scale}
             onCycleScale={cycleScale}
             onToggleFavorite={() => void toggleFavorite(selected)}
+            onBack={() => updateView({ articleId: undefined })}
           />
         ) : (
           <p className="placeholder">Selecione um artigo para ler</p>

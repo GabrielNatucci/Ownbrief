@@ -14,6 +14,7 @@ interface ReaderProps {
   scale: TextScale;
   onCycleScale: () => void;
   onToggleFavorite: () => void;
+  onBack?: () => void;
 }
 
 function siteName(url: string | null, fallback: string): string {
@@ -33,7 +34,8 @@ export function Reader({
   feedSiteUrl,
   scale,
   onCycleScale,
-  onToggleFavorite
+  onToggleFavorite,
+  onBack
 }: ReaderProps) {
   const [copied, setCopied] = useState(false);
   const monogram = feedMonogram(feedTitle);
@@ -54,6 +56,16 @@ export function Reader({
   return (
     <article className={styles.reader}>
       <div className={styles.toolbar}>
+        {onBack && (
+          <button
+            type="button"
+            className={styles.back}
+            aria-label="Voltar para a lista"
+            onClick={onBack}
+          >
+            ‹
+          </button>
+        )}
         <span className={styles.feedChip}>{feedTitle}</span>
         <span className={styles.readingTime}>
           {formatDateTime(article.published_at)} · {minutes} min de leitura
