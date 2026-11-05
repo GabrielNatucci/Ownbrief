@@ -74,3 +74,29 @@ test('s toggles the favorite state', async ({ page }) => {
   await star.click();
   await expect(star).toHaveAttribute('aria-pressed', before ?? 'false');
 });
+
+test('j keeps the selected article inside the visible list', async ({
+  page
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+
+  for (let press = 0; press < 12; press += 1) {
+    await page.keyboard.press('j');
+  }
+
+  const selected = list(page).locator("[aria-current='true']");
+
+  await expect
+    .poll(async () => {
+      const box = await selected.boundingBox();
+      if (!box) return false;
+      return box.y >= 48 && box.y + box.height <= 900;
+    })
+    .toBe(true);
+
+  const scrollTop = await page.evaluate(
+    () =>
+      document.querySelector("section[aria-label='Artigos']")?.scrollTop ?? 0
+  );
+  expect(scrollTop).toBeGreaterThan(0);
+});

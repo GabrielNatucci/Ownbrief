@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import type { Article } from '../../api/types';
 import { plainText, relativeTime } from '../../lib/format';
 import { feedMonogram } from '../../lib/monogram';
@@ -20,7 +21,21 @@ export function ArticleRow({
   onSelect,
   onToggleFavorite
 }: ArticleRowProps) {
+  const rowRef = useRef<HTMLLIElement>(null);
   const monogram = feedMonogram(feedTitle);
+
+  useEffect(() => {
+    if (!selected) {
+      return;
+    }
+    const reduced = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+    rowRef.current?.scrollIntoView({
+      block: 'nearest',
+      behavior: reduced ? 'auto' : 'smooth'
+    });
+  }, [selected]);
   const excerpt = plainText(article.description || article.content).slice(
     0,
     180
@@ -28,6 +43,7 @@ export function ArticleRow({
 
   return (
     <li
+      ref={rowRef}
       className={`${styles.row} ${selected ? styles.selected : ''}`}
       data-unread={article.is_read ? undefined : 'true'}
     >
