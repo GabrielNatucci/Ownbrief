@@ -4,6 +4,7 @@
   grid-template-rows: var(--h-header) minmax(0, 1fr);
   height: 100dvh;
   background: var(--color-surface);
+  transition: grid-template-columns 240ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 .header {
@@ -26,6 +27,8 @@
 .sidebar {
   background: var(--color-surface-sidebar);
   border-right: 1px solid var(--color-border);
+  opacity: 1;
+  transition: opacity 180ms ease, visibility 0s;
 }
 
 .list {
@@ -48,10 +51,11 @@
 
   /* Keep the pane in the grid flow: display:none would shift the other columns. */
   .shell[data-sidebar="closed"] .sidebar {
-    width: 0;
     overflow: hidden;
+    opacity: 0;
     visibility: hidden;
     border-right: 0;
+    transition: opacity 160ms ease, visibility 0s linear 160ms;
   }
 }
 
@@ -68,7 +72,7 @@
     width: var(--w-sidebar);
     z-index: 30;
     transform: translateX(-100%);
-    transition: transform 160ms ease-out;
+    transition: transform 220ms cubic-bezier(0.2, 0, 0, 1);
   }
 
   .sidebarOpen {
@@ -77,12 +81,25 @@
 
   .backdrop {
     display: block;
+    animation: fade-in 180ms ease-out;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sidebar {
+  .shell,
+  .sidebar,
+  .backdrop {
     transition: none;
+    animation: none;
   }
 }
 

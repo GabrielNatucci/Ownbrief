@@ -80,3 +80,23 @@ test('desktop: collapsing with an article open keeps the panes aligned', async (
   expect(Math.round(listBox?.width ?? 0)).toBe(384);
   expect(Math.round((await reader.boundingBox())?.x ?? -1)).toBe(384);
 });
+
+test('desktop: the filter controls stay put while the sidebar animates', async ({
+  page
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/articles');
+
+  const segment = page.getByRole('group', { name: 'Filtro de artigos' });
+  const before = Math.round((await segment.boundingBox())?.x ?? -1);
+
+  await page.getByRole('button', { name: /painel/ }).click();
+  await page.waitForTimeout(80);
+  const during = Math.round((await segment.boundingBox())?.x ?? -1);
+
+  await page.waitForTimeout(300);
+  const after = Math.round((await segment.boundingBox())?.x ?? -1);
+
+  expect(during).toBe(before);
+  expect(after).toBe(before);
+});

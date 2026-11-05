@@ -46,6 +46,9 @@ export function ArticlesPage() {
   });
   const [message, setMessage] = useState<string | null>(null);
   const searchTimer = useRef<number | undefined>(undefined);
+  // Selection mirror updated synchronously, so rapid key presses never read a stale url.
+  const selectionRef = useRef<string | undefined>(view.articleId);
+  selectionRef.current = view.articleId;
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const articles = useArticles(toArticleFilters(view));
@@ -63,6 +66,7 @@ export function ArticlesPage() {
       setSearchParams(new URLSearchParams(toSearchString(next).slice(1)), {
         replace: true
       });
+      selectionRef.current = next.articleId;
 
       const isNarrow = window.matchMedia('(max-width: 1179px)').matches;
       if (isNarrow && (patch.filter || patch.feedId || patch.folderId)) {
