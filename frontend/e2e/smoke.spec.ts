@@ -17,6 +17,8 @@ test('shows the shell landmarks', async ({ page }) => {
   await page.goto('/articles');
 
   await expect(page.getByRole('banner')).toBeVisible();
-  await expect(page.getByRole('complementary', { name: 'Filtros, feeds e pastas' })).toBeVisible();
+  await expect(
+    page.getByRole('complementary', { name: 'Filtros, feeds e pastas' }),
+  ).toBeVisible();
   await expect(page.getByRole('main', { name: 'Leitura' })).toBeVisible();
 });

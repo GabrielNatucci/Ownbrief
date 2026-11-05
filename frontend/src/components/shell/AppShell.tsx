@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import styles from './AppShell.module.css';
 
 interface AppShellProps {
+  header: ReactNode;
   sidebar: ReactNode;
   list: ReactNode;
   reader: ReactNode;
@@ -9,6 +10,7 @@ interface AppShellProps {
 }
 
 export function AppShell({
+  header,
   sidebar,
   list,
   reader,
@@ -16,11 +18,7 @@ export function AppShell({
 }: AppShellProps) {
   return (
     <div className={styles.shell}>
-      <header className={styles.header}>
-        <span className={styles.brand}>RSS</span>
-        <span className={styles.headerCenter}>filtros e sincronização</span>
-        <span className={styles.headerRight}>busca</span>
-      </header>
+      <header className={styles.header}>{header}</header>
 
       <aside
         className={`${styles.sidebar} ${sidebarOpen ? styles.sidebarOpen : ''}`}
