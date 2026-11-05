@@ -1,4 +1,5 @@
 import { Pencil, Trash2 } from 'lucide-react';
+import { useState } from 'react';
 import { useI18n } from '../../i18n';
 import { feedMonogram } from '../../lib/monogram';
 import { FILTERS } from '../../lib/query';
@@ -47,9 +48,12 @@ export function Sidebar({
   onAddFeed,
   onRenameFolder,
   onDeleteFolder,
+  onMoveFeed,
   onRetry
 }: SidebarProps) {
   const { t } = useI18n();
+  const [draggingFeed, setDraggingFeed] = useState<string | null>(null);
+  const [dropTarget, setDropTarget] = useState<string | null>(null);
   const noFeedOrFolder =
     activeFeedId === undefined && activeFolderId === undefined;
 
@@ -138,7 +142,11 @@ export function Sidebar({
                   <li key={feed.id}>
                     <button
                       type="button"
-                      className={`${styles.item} ${isActive ? styles.active : ''}`}
+                      draggable
+                      title={t('sidebar.dragHint')}
+                      className={`${styles.item} ${isActive ? styles.active : ''} ${
+                        draggingFeed === feed.id ? styles.dragging : ''
+                      }`}
                       aria-current={isActive ? 'true' : undefined}
                       aria-label={t('sidebar.feedAria', {
                         title: feed.title,
@@ -147,6 +155,15 @@ export function Sidebar({
                       onClick={() =>
                         onFeedSelect(isActive ? undefined : feed.id)
                       }
+                      onDragStart={(event) => {
+                        event.dataTransfer.setData('text/plain', feed.id);
+                        event.dataTransfer.effectAllowed = 'move';
+                        setDraggingFeed(feed.id);
+                      }}
+                      onDragEnd={() => {
+                        setDraggingFeed(null);
+                        setDropTarget(null);
+                      }}
                     >
                       <Monogram
                         initials={monogram.initials}
@@ -179,7 +196,32 @@ export function Sidebar({
                 const isActive = activeFolderId === folder.id;
 
                 return (
-                  <li key={folder.id} className={styles.folderRow}>
+                  <li
+                    key={folder.id}
+                    className={`${styles.folderRow} ${
+                      dropTarget === folder.id ? styles.dropTarget : ''
+                    }`}
+                    onDragOver={(event) => {
+                      if (!draggingFeed) return;
+                      event.preventDefault();
+                      event.dataTransfer.dropEffect = 'move';
+                      setDropTarget(folder.id);
+                    }}
+                    onDragLeave={() => {
+                      setDropTarget((current) =>
+                        current === folder.id ? null : current
+                      );
+                    }}
+                    onDrop={(event) => {
+                      event.preventDefault();
+                      const feedId = event.dataTransfer.getData('text/plain');
+                      setDropTarget(null);
+                      setDraggingFeed(null);
+                      if (feedId) {
+                        onMoveFeed(feedId, folder.id);
+                      }
+                    }}
+                  >
                     <button
                       type="button"
                       className={`${styles.folderLink} ${isActive ? styles.activeRow : ''}`}

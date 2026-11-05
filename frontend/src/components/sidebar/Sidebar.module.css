@@ -231,3 +231,13 @@
   background: var(--color-active);
   color: var(--color-text-primary);
 }
+
+.dragging {
+  opacity: 0.5;
+}
+
+.dropTarget {
+  background: var(--color-active);
+  outline: 1px dashed var(--color-brand);
+  outline-offset: -1px;
+}

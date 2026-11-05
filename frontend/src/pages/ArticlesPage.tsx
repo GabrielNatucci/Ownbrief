@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { markAllRead, setFavorite, setRead } from '../api/articles';
 import { errorMessage } from '../api/client';
 import { syncAllFeeds } from '../api/feeds';
+import { updateFeed } from '../api/feeds';
 import { deleteFolder } from '../api/folders';
 import type { Article, Folder } from '../api/types';
 import { AddFeedModal } from '../components/feeds/AddFeedModal';
@@ -348,6 +349,19 @@ export function ArticlesPage() {
             onAddFeed={() => setAddFeedOpen(true)}
             onRenameFolder={(folder) => setRenamingFolder(folder)}
             onDeleteFolder={(folder) => setDeletingFolder(folder)}
+            onMoveFeed={(feedId, folderId) => {
+              void (async () => {
+                try {
+                  await updateFeed(feedId, { folder_id: folderId });
+                  feeds.reload();
+                  allFeeds.reload();
+                  folders.reload();
+                  stats.reload();
+                } catch (cause) {
+                  setMessage(errorMessage(cause));
+                }
+              })();
+            }}
             onRetry={() => {
               feeds.reload();
               folders.reload();
