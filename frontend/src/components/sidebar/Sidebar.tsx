@@ -1,5 +1,7 @@
 import { Pencil, Plus, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { ApiError, errorMessage } from '../../api/client';
+import type { Folder } from '../../api/types';
 import { useI18n } from '../../i18n';
 import { feedMonogram } from '../../lib/monogram';
 import { FILTERS } from '../../lib/query';
@@ -32,6 +34,9 @@ const FILTER_ICON_CLASS = {
 
 const SKELETON_ROWS = [1, 2, 3, 4, 5];
 
+// The draft folder row is not persisted yet, so it needs its own row key.
+const CREATE_ROW_ID = '__new-folder__';
+
 export function Sidebar({
   stats,
   folders,
@@ -55,8 +60,151 @@ export function Sidebar({
   const { t } = useI18n();
   const [draggingFeed, setDraggingFeed] = useState<string | null>(null);
   const [dropTarget, setDropTarget] = useState<string | null>(null);
+  // Row id of the folder being edited, or CREATE_ROW_ID for the draft row.
+  const [editingRowId, setEditingRowId] = useState<string | null>(null);
+  const [draftName, setDraftName] = useState('');
+  const [editError, setEditError] = useState<{
+    rowId: string;
+    message: string;
+  } | null>(null);
+  const [savingRowId, setSavingRowId] = useState<string | null>(null);
+  const editInputRef = useRef<HTMLInputElement>(null);
+  const pencilRefs = useRef(new Map<string, HTMLButtonElement>());
+  const addFolderRef = useRef<HTMLButtonElement>(null);
+  const restoreFocusRef = useRef<string | null>(null);
+  // A cancel unmounts the input; the flag stops the resulting blur from saving.
+  const skipBlurRef = useRef(false);
+  const pendingSaves = useRef(new Set<string>());
   const noFeedOrFolder =
     activeFeedId === undefined && activeFolderId === undefined;
+
+  useEffect(() => {
+    if (!editingRowId) return;
+    const input = editInputRef.current;
+    if (!input) return;
+    input.focus();
+    if (editingRowId !== CREATE_ROW_ID) {
+      input.select();
+    }
+  }, [editingRowId]);
+
+  // Keyboard users land back on the control that opened the field.
+  useEffect(() => {
+    if (editingRowId !== null) return;
+    const rowId = restoreFocusRef.current;
+    if (!rowId) return;
+    restoreFocusRef.current = null;
+    if (rowId === CREATE_ROW_ID) {
+      addFolderRef.current?.focus();
+    } else {
+      pencilRefs.current.get(rowId)?.focus();
+    }
+  }, [editingRowId]);
+
+  const startRename = (folder: Folder) => {
+    skipBlurRef.current = false;
+    setDraftName(folder.name);
+    setEditError(null);
+    setEditingRowId(folder.id);
+  };
+
+  const startCreate = () => {
+    skipBlurRef.current = false;
+    setDraftName('');
+    setEditError(null);
+    setEditingRowId(CREATE_ROW_ID);
+  };
+
+  const cancelEdit = (rowId: string) => {
+    skipBlurRef.current = true;
+    restoreFocusRef.current = rowId;
+    setEditingRowId(null);
+    setEditError(null);
+  };
+
+  const errorFor = (cause: unknown) =>
+    cause instanceof ApiError && cause.status === 409
+      ? t('folderPage.duplicate')
+      : errorMessage(cause);
+
+  const commitRename = async (folder: Folder, fromKeyboard: boolean) => {
+    if (pendingSaves.current.has(folder.id)) return;
+    const value = draftName.trim();
+
+    if (!value) {
+      setEditError({ rowId: folder.id, message: t('folderPage.emptyName') });
+      return;
+    }
+
+    if (value === folder.name) {
+      cancelEdit(folder.id);
+      return;
+    }
+
+    pendingSaves.current.add(folder.id);
+    setSavingRowId(folder.id);
+    try {
+      await onRenameFolder(folder, value);
+      pendingSaves.current.delete(folder.id);
+      setSavingRowId(null);
+      // Another row may have taken over the field while this saved.
+      setEditingRowId((current) => {
+        if (current !== folder.id) return current;
+        if (fromKeyboard) {
+          restoreFocusRef.current = folder.id;
+        }
+        return null;
+      });
+      setEditError((current) =>
+        current?.rowId === folder.id ? null : current
+      );
+    } catch (cause) {
+      pendingSaves.current.delete(folder.id);
+      setSavingRowId(null);
+      setEditError({ rowId: folder.id, message: errorFor(cause) });
+    }
+  };
+
+  const commitCreate = async (fromKeyboard: boolean) => {
+    if (pendingSaves.current.has(CREATE_ROW_ID)) return;
+    const value = draftName.trim();
+
+    if (!value) {
+      // Enter on an empty draft is a validation error; leaving the field is a cancel.
+      if (fromKeyboard) {
+        setEditError({
+          rowId: CREATE_ROW_ID,
+          message: t('folderPage.emptyName')
+        });
+      } else {
+        cancelEdit(CREATE_ROW_ID);
+      }
+      return;
+    }
+
+    pendingSaves.current.add(CREATE_ROW_ID);
+    setSavingRowId(CREATE_ROW_ID);
+    try {
+      await onCreateFolder(value);
+      pendingSaves.current.delete(CREATE_ROW_ID);
+      setSavingRowId(null);
+      setEditingRowId((current) =>
+        current === CREATE_ROW_ID ? null : current
+      );
+      setEditError((current) =>
+        current?.rowId === CREATE_ROW_ID ? null : current
+      );
+    } catch (cause) {
+      pendingSaves.current.delete(CREATE_ROW_ID);
+      setSavingRowId(null);
+      setEditError({ rowId: CREATE_ROW_ID, message: errorFor(cause) });
+    }
+  };
+
+  const isCreating = editingRowId === CREATE_ROW_ID;
+  const isCreatingSaving = savingRowId === CREATE_ROW_ID;
+  const createError =
+    editError?.rowId === CREATE_ROW_ID ? editError.message : null;
 
   const counts: Record<string, number> = {
     unread: stats?.unread ?? 0,
@@ -188,31 +336,36 @@ export function Sidebar({
           <div className={`${styles.groupHeader} ${styles.groupHeaderLead}`}>
             <button
               type="button"
+              ref={addFolderRef}
               className={styles.addFolder}
               aria-label={t('folderPage.createTitle')}
               title={t('folderPage.createTitle')}
-              onClick={onCreateFolder}
+              onClick={startCreate}
             >
               <Plus size={12} strokeWidth={2.5} />
             </button>
             <h2 className={styles.groupTitle}>{t('sidebar.folders')}</h2>
           </div>
 
-          {folders.length === 0 && !loading && (
+          {folders.length === 0 && !loading && !isCreating && (
             <p className={styles.empty}>{t('sidebar.noFolders')}</p>
           )}
 
-          {folders.length > 0 && (
+          {(folders.length > 0 || isCreating) && (
             <ul className={styles.list}>
               {folders.map((folder) => {
                 const isActive = activeFolderId === folder.id;
+                const isEditing = editingRowId === folder.id;
+                const isSaving = savingRowId === folder.id;
+                const rowError =
+                  editError?.rowId === folder.id ? editError.message : null;
 
                 return (
                   <li
                     key={folder.id}
-                    className={`${styles.folderRow} ${
-                      dropTarget === folder.id ? styles.dropTarget : ''
-                    }`}
+                    className={
+                      dropTarget === folder.id ? styles.dropTarget : undefined
+                    }
                     onDragOver={(event) => {
                       if (!draggingFeed) return;
                       event.preventDefault();
@@ -234,47 +387,179 @@ export function Sidebar({
                       }
                     }}
                   >
-                    <button
-                      type="button"
-                      className={`${styles.folderLink} ${isActive ? styles.activeRow : ''}`}
-                      aria-current={isActive ? 'true' : undefined}
-                      aria-label={t('sidebar.folderAria', {
-                        name: folder.name,
-                        count: folder.unread_count
-                      })}
-                      onClick={() =>
-                        onFolderSelect(isActive ? undefined : folder.id)
-                      }
+                    <div
+                      className={`${styles.folderRow} ${
+                        isEditing ? styles.folderRowEditing : ''
+                      }`}
                     >
-                      <FolderIcon
-                        className={`${styles.icon} ${styles.iconFolder}`}
-                      />
-                      <span className={styles.name}>{folder.name}</span>
-                    </button>
+                      {isEditing ? (
+                        <div
+                          className={`${styles.folderLink} ${isActive ? styles.activeRow : ''}`}
+                        >
+                          <FolderIcon
+                            className={`${styles.icon} ${styles.iconFolder}`}
+                          />
+                          <input
+                            ref={editInputRef}
+                            className={styles.nameInput}
+                            value={draftName}
+                            aria-label={t('folderPage.renameLabel', {
+                              name: folder.name
+                            })}
+                            aria-invalid={rowError ? true : undefined}
+                            aria-describedby={
+                              rowError
+                                ? `folder-rename-error-${folder.id}`
+                                : undefined
+                            }
+                            readOnly={isSaving}
+                            onChange={(event) => {
+                              setDraftName(event.target.value);
+                              if (rowError) setEditError(null);
+                            }}
+                            onBlur={() => {
+                              if (skipBlurRef.current) {
+                                skipBlurRef.current = false;
+                                return;
+                              }
+                              void commitRename(folder, false);
+                            }}
+                            onKeyDown={(event) => {
+                              if (event.key === 'Enter') {
+                                event.preventDefault();
+                                void commitRename(folder, true);
+                              }
+                              if (event.key === 'Escape') {
+                                event.preventDefault();
+                                cancelEdit(folder.id);
+                              }
+                            }}
+                          />
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          className={`${styles.folderLink} ${isActive ? styles.activeRow : ''}`}
+                          aria-current={isActive ? 'true' : undefined}
+                          aria-label={t('sidebar.folderAria', {
+                            name: folder.name,
+                            count: folder.unread_count
+                          })}
+                          onClick={() =>
+                            onFolderSelect(isActive ? undefined : folder.id)
+                          }
+                        >
+                          <FolderIcon
+                            className={`${styles.icon} ${styles.iconFolder}`}
+                          />
+                          <span className={styles.name}>{folder.name}</span>
+                        </button>
+                      )}
 
-                    <span className={styles.folderCount}>
-                      {folder.unread_count}
-                    </span>
+                      <span className={styles.folderCount}>
+                        {folder.unread_count}
+                      </span>
 
-                    <button
-                      type="button"
-                      className={styles.rowAction}
-                      aria-label={`${t('folderPage.rename')}: ${folder.name}`}
-                      onClick={() => onRenameFolder(folder)}
-                    >
-                      <Pencil size={11} />
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.rowAction}
-                      aria-label={`${t('folderPage.deleteFolder')}: ${folder.name}`}
-                      onClick={() => onDeleteFolder(folder)}
-                    >
-                      <Trash2 size={11} />
-                    </button>
+                      {!isEditing && (
+                        <>
+                          <button
+                            type="button"
+                            ref={(node) => {
+                              if (node) {
+                                pencilRefs.current.set(folder.id, node);
+                              } else {
+                                pencilRefs.current.delete(folder.id);
+                              }
+                            }}
+                            className={styles.rowAction}
+                            aria-label={`${t('folderPage.rename')}: ${folder.name}`}
+                            onClick={() => startRename(folder)}
+                          >
+                            <Pencil size={11} />
+                          </button>
+                          <button
+                            type="button"
+                            className={styles.rowAction}
+                            aria-label={`${t('folderPage.deleteFolder')}: ${folder.name}`}
+                            onClick={() => onDeleteFolder(folder)}
+                          >
+                            <Trash2 size={11} />
+                          </button>
+                        </>
+                      )}
+                    </div>
+
+                    {isEditing && rowError && (
+                      <p
+                        id={`folder-rename-error-${folder.id}`}
+                        className={styles.editError}
+                        role="alert"
+                      >
+                        {rowError}
+                      </p>
+                    )}
                   </li>
                 );
               })}
+
+              {isCreating && (
+                <li>
+                  <div
+                    className={`${styles.folderRow} ${styles.folderRowEditing}`}
+                  >
+                    <div className={styles.folderLink}>
+                      <FolderIcon
+                        className={`${styles.icon} ${styles.iconFolder}`}
+                      />
+                      <input
+                        ref={editInputRef}
+                        className={styles.nameInput}
+                        value={draftName}
+                        aria-label={t('folderPage.createLabel')}
+                        placeholder={t('folderPage.createPlaceholder')}
+                        aria-invalid={createError ? true : undefined}
+                        aria-describedby={
+                          createError ? 'folder-create-error' : undefined
+                        }
+                        readOnly={isCreatingSaving}
+                        onChange={(event) => {
+                          setDraftName(event.target.value);
+                          if (createError) setEditError(null);
+                        }}
+                        onBlur={() => {
+                          if (skipBlurRef.current) {
+                            skipBlurRef.current = false;
+                            return;
+                          }
+                          void commitCreate(false);
+                        }}
+                        onKeyDown={(event) => {
+                          if (event.key === 'Enter') {
+                            event.preventDefault();
+                            void commitCreate(true);
+                          }
+                          if (event.key === 'Escape') {
+                            event.preventDefault();
+                            cancelEdit(CREATE_ROW_ID);
+                          }
+                        }}
+                      />
+                    </div>
+
+                    <span className={styles.folderCount} />
+                  </div>
+
+                  {createError && (
+                    <p
+                      id="folder-create-error"
+                      className={styles.editError}
+                      role="alert"
+                    >
+                      {createError}
+                    </p>
+                  )}
+                </li>
+              )}
             </ul>
           )}
         </section>

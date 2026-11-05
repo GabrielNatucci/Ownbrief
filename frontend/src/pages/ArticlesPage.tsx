@@ -4,14 +4,13 @@ import { markAllRead, setFavorite, setRead } from '../api/articles';
 import { errorMessage } from '../api/client';
 import { syncAllFeeds } from '../api/feeds';
 import { updateFeed } from '../api/feeds';
-import { deleteFolder } from '../api/folders';
+import { createFolder, deleteFolder, renameFolder } from '../api/folders';
 import type { Article, Folder } from '../api/types';
 import { AddFeedModal } from '../components/feeds/AddFeedModal';
 import { ArticleList } from '../components/list/ArticleList';
 import { Reader } from '../components/reader/Reader';
 import { AppShell } from '../components/shell/AppShell';
 import { Header } from '../components/shell/Header';
-import { FolderDialog } from '../components/sidebar/FolderDialog';
 import { Sidebar } from '../components/sidebar/Sidebar';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { useArticle } from '../hooks/useArticle';
@@ -42,9 +41,6 @@ export function ArticlesPage() {
   const [syncing, setSyncing] = useState(false);
   const [markAllBusy, setMarkAllBusy] = useState(false);
   const [addFeedOpen, setAddFeedOpen] = useState(false);
-  const [folderDialog, setFolderDialog] = useState<{
-    folder: Folder | null;
-  } | null>(null);
   const [deletingFolder, setDeletingFolder] = useState<Folder | null>(null);
   const [folderBusy, setFolderBusy] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(() => {
@@ -245,8 +241,8 @@ export function ArticlesPage() {
 
       if (event.key === 'j' || event.key === 'k') {
         if (currentItems.length === 0) return;
-        const currentIndex = items.findIndex(
-          (article) => article.id === view.articleId
+        const currentIndex = currentItems.findIndex(
+          (article) => article.id === selectionRef.current
         );
         const step = event.key === 'j' ? 1 : -1;
         const nextIndex =
@@ -278,7 +274,7 @@ export function ArticlesPage() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [items, view.articleId, updateView, toggleRead, toggleFavorite]);
+  }, [updateView, toggleRead, toggleFavorite]);
 
   const sidebarError = feeds.error ?? folders.error ?? stats.error;
   const sidebarLoading = feeds.loading || folders.loading;
@@ -349,8 +345,33 @@ export function ArticlesPage() {
               updateView({ feedId, folderId: undefined, articleId: undefined })
             }
             onAddFeed={() => setAddFeedOpen(true)}
-            onRenameFolder={(folder) => setFolderDialog({ folder })}
-            onCreateFolder={() => setFolderDialog({ folder: null })}
+            onRenameFolder={async (folder, name) => {
+              const renamed = await renameFolder(folder.id, name);
+              folders.mutate((current) =>
+                current
+                  ? current
+                      .map((item) =>
+                        item.id === renamed.id ? { ...item, ...renamed } : item
+                      )
+                      // The API lists folders by name.
+                      .sort((a, b) => a.name.localeCompare(b.name))
+                  : current
+              );
+            }}
+            onCreateFolder={async (name) => {
+              const created = await createFolder(name);
+              // The write endpoints return no counters; a new folder is empty.
+              const folder: Folder = {
+                ...created,
+                feeds_count: 0,
+                unread_count: 0
+              };
+              folders.mutate((current) =>
+                [...(current ?? []), folder].sort((a, b) =>
+                  a.name.localeCompare(b.name)
+                )
+              );
+            }}
             onDeleteFolder={(folder) => setDeletingFolder(folder)}
             onMoveFeed={(feedId, folderId) => {
               void (async () => {
@@ -432,13 +453,6 @@ export function ArticlesPage() {
           today.reload();
         }}
         onFolderCreated={() => folders.reload()}
-      />
-
-      <FolderDialog
-        open={folderDialog !== null}
-        folder={folderDialog?.folder ?? null}
-        onClose={() => setFolderDialog(null)}
-        onSaved={() => folders.reload()}
       />
 
       {deletingFolder && (

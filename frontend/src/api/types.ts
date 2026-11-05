@@ -53,10 +53,13 @@ export interface FeedSyncSummary {
   new_articles: number;
 }
 
-export interface Folder {
+export interface FolderRecord {
   id: UUID;
   name: string;
   created_at: string;
+}
+
+export interface Folder extends FolderRecord {
   feeds_count: number;
   unread_count: number;
 }
