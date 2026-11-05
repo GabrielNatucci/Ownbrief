@@ -1,6 +1,12 @@
-import { relativeTime } from '../../lib/format';
 import { type ArticleFilter, FILTERS } from '../../lib/query';
-import { CheckAllIcon, PanelIcon, SearchIcon, SyncIcon } from '../ui/icons';
+import {
+  CheckAllIcon,
+  ChevronDownIcon,
+  GlobeIcon,
+  PanelIcon,
+  SearchIcon,
+  SyncIcon
+} from '../ui/icons';
 import styles from './Header.module.css';
 
 export interface HeaderProps {
@@ -10,7 +16,6 @@ export interface HeaderProps {
   onQueryChange: (value: string) => void;
   onSync: () => void;
   syncing: boolean;
-  lastSyncedAt: string | null;
   online?: boolean;
   markAllBusy?: boolean;
   markAllDisabled?: boolean;
@@ -30,7 +35,6 @@ export function Header({
   onQueryChange,
   onSync,
   syncing,
-  lastSyncedAt,
   online = true,
   markAllBusy = false,
   markAllDisabled = false,
@@ -42,16 +46,18 @@ export function Header({
 }: HeaderProps) {
   return (
     <div className={styles.header}>
-      <button
-        type="button"
-        className={styles.iconButton}
-        aria-label={sidebarOpen ? 'Recolher painel' : 'Abrir painel'}
-        aria-expanded={sidebarOpen}
-        aria-controls="app-sidebar"
-        onClick={onToggleSidebar}
-      >
-        <PanelIcon />
-      </button>
+      <div className={styles.left}>
+        <button
+          type="button"
+          className={styles.panelButton}
+          aria-label={sidebarOpen ? 'Recolher painel' : 'Abrir painel'}
+          aria-expanded={sidebarOpen}
+          aria-controls="app-sidebar"
+          onClick={onToggleSidebar}
+        >
+          <PanelIcon size={16} />
+        </button>
+      </div>
 
       <div className={styles.center}>
         <fieldset className={styles.segment} aria-label="Filtro de artigos">
@@ -76,14 +82,19 @@ export function Header({
           onClick={onSync}
           disabled={syncing}
         >
-          <SyncIcon className={syncing ? styles.spin : styles.syncIcon} />
+          <SyncIcon
+            className={syncing ? styles.spin : styles.syncIcon}
+            size={11}
+          />
           {syncing ? 'Sincronizando…' : 'Sincronizar'}
         </button>
       </div>
 
       <div className={styles.right}>
+        {!online && <span className={styles.offline}>API offline</span>}
+
         <div className={styles.search}>
-          <SearchIcon className={styles.searchIcon} />
+          <SearchIcon className={styles.searchIcon} size={11} />
           <input
             ref={searchInputRef}
             className={styles.input}
@@ -95,25 +106,30 @@ export function Header({
           <kbd className={styles.kbd}>⌘K</kbd>
         </div>
 
+        <span className={styles.divider} aria-hidden="true" />
+
         {onMarkAllRead && (
           <button
             type="button"
-            className={styles.iconButton}
+            className={styles.checkButton}
             aria-label="Marcar todos como lidos"
             title={markAllHint}
             disabled={markAllDisabled || markAllBusy}
             onClick={onMarkAllRead}
           >
-            <CheckAllIcon />
+            <CheckAllIcon size={15} />
           </button>
         )}
 
-        {!online && <span className={styles.offline}>API offline</span>}
-        <span className={styles.syncedAt}>
-          {lastSyncedAt
-            ? `sincronizado ${relativeTime(lastSyncedAt)}`
-            : 'nunca sincronizado'}
-        </span>
+        <button
+          type="button"
+          className={styles.language}
+          aria-label="Idioma: português"
+        >
+          <GlobeIcon size={13} />
+          <span className={styles.languageCode}>PT</span>
+          <ChevronDownIcon size={7} />
+        </button>
       </div>
     </div>
   );

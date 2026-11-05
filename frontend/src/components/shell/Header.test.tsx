@@ -11,7 +11,6 @@ function setup(overrides: Partial<React.ComponentProps<typeof Header>> = {}) {
     onQueryChange: vi.fn(),
     onSync: vi.fn(),
     syncing: false,
-    lastSyncedAt: null,
     ...overrides
   };
 

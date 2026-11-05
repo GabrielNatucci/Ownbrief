@@ -1,4 +1,5 @@
 import type { Article } from '../../api/types';
+import { relativeTime } from '../../lib/format';
 import styles from './ArticleList.module.css';
 import { ArticleRow } from './ArticleRow';
 
@@ -6,7 +7,7 @@ interface ArticleListProps {
   articles: Article[];
   feedTitles: Map<string, string>;
   total: number;
-  hasMore: boolean;
+  lastSyncedAt: string | null;
   loading: boolean;
   error: string | null;
   selectedId?: string;
@@ -22,7 +23,7 @@ export function ArticleList({
   articles,
   feedTitles,
   total,
-  hasMore,
+  lastSyncedAt,
   loading,
   error,
   selectedId,
@@ -41,7 +42,9 @@ export function ArticleList({
           </p>
         </div>
         <span className={styles.pill}>
-          {hasMore ? 'há mais' : 'fim da lista'}
+          {lastSyncedAt
+            ? `sincronizado ${relativeTime(lastSyncedAt)}`
+            : 'nunca sincronizado'}
         </span>
       </header>
 

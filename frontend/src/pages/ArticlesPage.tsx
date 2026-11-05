@@ -273,7 +273,6 @@ export function ArticlesPage() {
           onQueryChange={handleQueryChange}
           onSync={handleSync}
           syncing={syncing}
-          lastSyncedAt={stats.data?.last_synced_at ?? null}
           online={health.online}
           markAllBusy={markAllBusy}
           markAllDisabled={markAllDisabled}
@@ -329,7 +328,7 @@ export function ArticlesPage() {
             articles={items}
             feedTitles={feedTitles}
             total={articles.data?.total ?? 0}
-            hasMore={articles.data?.has_more ?? false}
+            lastSyncedAt={stats.data?.last_synced_at ?? null}
             loading={articles.loading}
             error={articles.error}
             selectedId={view.articleId}

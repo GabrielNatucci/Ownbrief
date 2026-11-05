@@ -128,3 +128,21 @@ export function CheckAllIcon({ size = 14, className }: IconProps) {
     </svg>
   );
 }
+
+export function GlobeIcon({ size = 13, className }: IconProps) {
+  return (
+    <svg {...base(size)} aria-hidden="true" className={className}>
+      <circle cx="8" cy="8" r="5.5" />
+      <path d="M2.5 8h11" />
+      <path d="M8 2.5c3 3.2 3 7.8 0 11M8 2.5c-3 3.2-3 7.8 0 11" />
+    </svg>
+  );
+}
+
+export function ChevronDownIcon({ size = 7, className }: IconProps) {
+  return (
+    <svg {...base(size)} aria-hidden="true" className={className}>
+      <path d="M3 6l5 4 5-4" />
+    </svg>
+  );
+}

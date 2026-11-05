@@ -25,9 +25,10 @@
 
   --w-sidebar: 256px;
   --w-list: 384px;
-  --h-header: 49px;
+  --h-header: 48px;
 
-  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI",
+    sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
 
   --text-xs: 10px;

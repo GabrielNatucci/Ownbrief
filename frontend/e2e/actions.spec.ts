@@ -23,8 +23,10 @@ test('mark all read clears the selected feed and can be restored', async ({
   const feeds = (await (await page.request.get(`${API}/feeds`)).json()) as {
     id: string;
     title: string;
+    unread_count: number;
   }[];
-  const feed = feeds.find((item) => item.title.includes('Verge'));
+  // Any feed works: prefer one with unread articles, fall back to the first.
+  const feed = feeds.find((item) => item.unread_count > 0) ?? feeds[0];
   expect(feed).toBeDefined();
 
   await page.goto('/articles');
