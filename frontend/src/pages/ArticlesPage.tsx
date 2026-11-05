@@ -36,7 +36,14 @@ export function ArticlesPage() {
   const [query, setQuery] = useState(view.q);
   const [syncing, setSyncing] = useState(false);
   const [markAllBusy, setMarkAllBusy] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(() => {
+    const isDesktop = window.matchMedia('(min-width: 1180px)').matches;
+    if (!isDesktop) {
+      return false;
+    }
+    const stored = window.localStorage.getItem('sidebar.open');
+    return stored === null ? true : stored === 'true';
+  });
   const [message, setMessage] = useState<string | null>(null);
   const searchTimer = useRef<number | undefined>(undefined);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -57,7 +64,8 @@ export function ArticlesPage() {
         replace: true
       });
 
-      if (patch.filter || patch.feedId || patch.folderId) {
+      const isNarrow = window.matchMedia('(max-width: 1179px)').matches;
+      if (isNarrow && (patch.filter || patch.feedId || patch.folderId)) {
         setSidebarOpen(false);
       }
     },
@@ -279,7 +287,15 @@ export function ArticlesPage() {
           markAllHint={markAllHint}
           onMarkAllRead={() => void handleMarkAllRead()}
           sidebarOpen={sidebarOpen}
-          onToggleSidebar={() => setSidebarOpen((current) => !current)}
+          onToggleSidebar={() => {
+            setSidebarOpen((current) => {
+              const next = !current;
+              if (window.matchMedia('(min-width: 1180px)').matches) {
+                window.localStorage.setItem('sidebar.open', String(next));
+              }
+              return next;
+            });
+          }}
           searchInputRef={searchInputRef}
         />
       }

@@ -46,7 +46,9 @@ export function Header({
 }: HeaderProps) {
   return (
     <div className={styles.header}>
-      <div className={styles.left}>
+      <div
+        className={`${styles.left} ${sidebarOpen ? '' : styles.leftCollapsed}`}
+      >
         <button
           type="button"
           className={styles.panelButton}

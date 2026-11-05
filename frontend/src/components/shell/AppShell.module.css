@@ -41,6 +41,16 @@
   z-index: 20;
 }
 
+@media (min-width: 1180px) {
+  .shell[data-sidebar="closed"] {
+    grid-template-columns: 0 var(--w-list) minmax(0, 1fr);
+  }
+
+  .shell[data-sidebar="closed"] .sidebar {
+    display: none;
+  }
+}
+
 @media (max-width: 1179px) {
   .shell {
     grid-template-columns: var(--w-list) minmax(0, 1fr);

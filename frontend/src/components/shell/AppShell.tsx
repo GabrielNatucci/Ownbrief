@@ -21,7 +21,11 @@ export function AppShell({
   onCloseSidebar
 }: AppShellProps) {
   return (
-    <div className={styles.shell} data-view={view}>
+    <div
+      className={styles.shell}
+      data-view={view}
+      data-sidebar={sidebarOpen ? 'open' : 'closed'}
+    >
       <header className={styles.header}>{header}</header>
 
       {sidebarOpen && (
