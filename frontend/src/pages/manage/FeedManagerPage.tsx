@@ -7,9 +7,11 @@ import { ConfirmDialog } from '../../components/manage/ConfirmDialog';
 import { FeedTable } from '../../components/manage/FeedTable';
 import { useFeeds } from '../../hooks/useFeeds';
 import { useFolders } from '../../hooks/useFolders';
+import { useI18n } from '../../i18n';
 import styles from './managePage.module.css';
 
 export function FeedManagerPage() {
+  const { t } = useI18n();
   const feeds = useFeeds();
   const folders = useFolders();
   const [message, setMessage] = useState<string | null>(null);
@@ -51,7 +53,7 @@ export function FeedManagerPage() {
     setBusy(true);
     try {
       await deleteFeed(pendingDelete.id);
-      setMessage(`"${pendingDelete.title}" removido junto com seus artigos.`);
+      setMessage(t('feedPage.deleted', { title: pendingDelete.title }));
       setPendingDelete(null);
       refresh();
     } catch (cause) {
@@ -64,7 +66,7 @@ export function FeedManagerPage() {
   };
 
   return (
-    <section aria-label="Gerenciar feeds">
+    <section aria-label={t('manage.feedsSection')}>
       <AddFeedForm folders={folders.data ?? []} onCreated={() => refresh()} />
 
       {message && (
@@ -86,8 +88,8 @@ export function FeedManagerPage() {
 
       {pendingDelete && (
         <ConfirmDialog
-          title="Excluir feed"
-          description={`"${pendingDelete.title}" e todos os seus artigos serão removidos. Esta ação não pode ser desfeita.`}
+          title={t('feedPage.deleteTitle')}
+          description={t('feedPage.deleteBody', { title: pendingDelete.title })}
           busy={busy}
           onConfirm={() => void handleDelete()}
           onCancel={() => setPendingDelete(null)}

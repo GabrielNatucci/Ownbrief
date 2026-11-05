@@ -1,5 +1,5 @@
 import type { Article } from '../../api/types';
-import { relativeTime } from '../../lib/format';
+import { useI18n } from '../../i18n';
 import styles from './ArticleList.module.css';
 import { ArticleRow } from './ArticleRow';
 
@@ -11,7 +11,7 @@ interface ArticleListProps {
   loading: boolean;
   error: string | null;
   selectedId?: string;
-  filterLabel: string;
+  title: string;
   onSelect: (articleId: string) => void;
   onToggleFavorite: (article: Article) => void;
   onRetry: () => void;
@@ -27,29 +27,33 @@ export function ArticleList({
   loading,
   error,
   selectedId,
-  filterLabel,
+  title,
   onSelect,
   onToggleFavorite,
   onRetry
 }: ArticleListProps) {
+  const { t, plural, formatRelative } = useI18n();
+
   return (
     <div className={styles.container}>
       <header className={styles.header}>
         <div>
-          <h2 className={styles.title}>{filterLabel}</h2>
+          <h2 className={styles.title}>{title}</h2>
           <p className={styles.subtitle}>
-            {loading ? 'Carregando…' : `${total} artigos`}
+            {loading
+              ? t('common.loading')
+              : plural('list.articlesCount', total)}
           </p>
         </div>
         <span className={styles.pill}>
           {lastSyncedAt
-            ? `sincronizado ${relativeTime(lastSyncedAt)}`
-            : 'nunca sincronizado'}
+            ? t('list.syncedAt', { when: formatRelative(lastSyncedAt) })
+            : t('list.neverSynced')}
         </span>
       </header>
 
       {loading && (
-        <div aria-busy="true" aria-label="Carregando artigos">
+        <div aria-busy="true" aria-label={t('list.loading')}>
           {SKELETON_ROWS.map((row) => (
             <div key={row} className={styles.skeleton} />
           ))}
@@ -60,17 +64,17 @@ export function ArticleList({
         <div className={styles.error} role="alert">
           <p>{error}</p>
           <button type="button" className={styles.retry} onClick={onRetry}>
-            Tentar novamente
+            {t('common.retry')}
           </button>
         </div>
       )}
 
       {!loading && !error && articles.length === 0 && (
-        <p className={styles.empty}>Nenhum artigo encontrado.</p>
+        <p className={styles.empty}>{t('list.empty')}</p>
       )}
 
       {!loading && !error && articles.length > 0 && (
-        <ul className={styles.list} aria-label="Lista de artigos">
+        <ul className={styles.list} aria-label={t('list.listLabel')}>
           {articles.map((article) => (
             <ArticleRow
               key={article.id}
@@ -86,14 +90,14 @@ export function ArticleList({
 
       <footer className={styles.footer}>
         <span>
-          {articles.length} artigos sincronizados
+          {plural('list.syncedCount', articles.length)}
           <span className={styles.dotSeparator} aria-hidden="true">
             •
           </span>
-          <kbd className={styles.kbd}>J/K</kbd> navegar
+          <kbd className={styles.kbd}>J/K</kbd> {t('list.navigate')}
         </span>
         <span>
-          Alternar Lido <kbd className={styles.kbd}>M</kbd>
+          {t('list.toggleRead')} <kbd className={styles.kbd}>M</kbd>
         </span>
       </footer>
     </div>

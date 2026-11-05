@@ -1,6 +1,7 @@
 import { Moon, Sun } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
+import { useI18n } from '../../i18n';
 import styles from './AnimatedThemeToggler.module.css';
 
 type TransitionVariant =
@@ -83,6 +84,7 @@ export function AnimatedThemeToggler({
   fromCenter = false,
   className
 }: AnimatedThemeTogglerProps) {
+  const { t } = useI18n();
   const [isDark, setIsDark] = useState(() =>
     document.documentElement.classList.contains('dark')
   );
@@ -184,7 +186,7 @@ export function AnimatedThemeToggler({
       type="button"
       className={`${styles.toggle} ${className ?? ''}`}
       onClick={toggle}
-      aria-label={isDark ? 'Ativar tema claro' : 'Ativar tema escuro'}
+      aria-label={isDark ? t('header.theme.toLight') : t('header.theme.toDark')}
     >
       {isDark ? <Sun size={15} /> : <Moon size={15} />}
     </button>

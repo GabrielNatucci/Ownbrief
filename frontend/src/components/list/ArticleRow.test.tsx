@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { makeArticle } from '../../test/fixtures';
+import { renderWithProviders as render } from '../../test/render';
 import { ArticleRow } from './ArticleRow';
 
 describe('ArticleRow', () => {

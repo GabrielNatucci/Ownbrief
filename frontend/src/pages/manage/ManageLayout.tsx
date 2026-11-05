@@ -1,21 +1,24 @@
 import { Link, NavLink, Outlet } from 'react-router-dom';
+import { useI18n } from '../../i18n';
 import styles from './ManageLayout.module.css';
 
-const TABS = [
-  { to: '/manage/feeds', label: 'Feeds' },
-  { to: '/manage/folders', label: 'Pastas' }
-];
-
 export function ManageLayout() {
+  const { t } = useI18n();
+
+  const tabs = [
+    { to: '/manage/feeds', label: t('manage.feedsTab') },
+    { to: '/manage/folders', label: t('manage.foldersTab') }
+  ];
+
   return (
     <div className={styles.layout}>
       <header className={styles.topbar}>
         <Link className={styles.back} to="/articles">
-          ‹ Artigos
+          {t('manage.back')}
         </Link>
-        <h1 className={styles.title}>Gerenciar</h1>
-        <nav className={styles.tabs} aria-label="Seções de gerenciamento">
-          {TABS.map((tab) => (
+        <h1 className={styles.title}>{t('manage.title')}</h1>
+        <nav className={styles.tabs} aria-label={t('manage.tabsLabel')}>
+          {tabs.map((tab) => (
             <NavLink
               key={tab.to}
               to={tab.to}

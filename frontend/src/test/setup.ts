@@ -15,3 +15,6 @@ if (!window.matchMedia) {
 }
 
 Element.prototype.scrollIntoView = () => {};
+
+// Tests assert Portuguese copy; the provider reads this on mount.
+window.localStorage.setItem('locale', 'pt-BR');

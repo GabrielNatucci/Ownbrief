@@ -11,23 +11,12 @@ export interface ArticleViewState {
   articleId?: string;
 }
 
-export interface FilterOption {
-  value: ArticleFilter;
-  label: string;
-  sidebarLabel: string;
-}
-
-export const FILTERS: FilterOption[] = [
-  { value: 'unread', label: 'Não Lidos', sidebarLabel: 'Não Lidos' },
-  { value: 'all', label: 'Todos', sidebarLabel: 'Todos os Artigos' },
-  { value: 'favorites', label: 'Favoritos', sidebarLabel: 'Favoritos' },
-  { value: 'today', label: 'Hoje', sidebarLabel: 'Hoje' }
-];
+export const FILTERS: ArticleFilter[] = ['unread', 'all', 'favorites', 'today'];
 
 export function parseViewState(search: string): ArticleViewState {
   const params = new URLSearchParams(search);
   const raw = params.get('filter');
-  const filter = FILTERS.some((item) => item.value === raw)
+  const filter = FILTERS.includes(raw as ArticleFilter)
     ? (raw as ArticleFilter)
     : 'unread';
 
@@ -87,8 +76,4 @@ export function toArticleFilters(state: ArticleViewState): ArticleFilters {
   }
 
   return filters;
-}
-
-export function filterLabel(filter: ArticleFilter): string {
-  return FILTERS.find((item) => item.value === filter)?.label ?? 'Artigos';
 }

@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { renderWithProviders as render } from '../../test/render';
 import { Header } from './Header';
 
 function setup(overrides: Partial<React.ComponentProps<typeof Header>> = {}) {

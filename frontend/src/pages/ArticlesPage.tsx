@@ -16,9 +16,9 @@ import { useFolders } from '../hooks/useFolders';
 import { useHealth } from '../hooks/useHealth';
 import { useStats } from '../hooks/useStats';
 import { useTextScale } from '../hooks/useTextScale';
+import { useI18n } from '../i18n';
 import {
   type ArticleViewState,
-  filterLabel,
   parseViewState,
   startOfTodayUtc,
   toArticleFilters,
@@ -29,6 +29,7 @@ import styles from './ArticlesPage.module.css';
 const SEARCH_DEBOUNCE_MS = 300;
 
 export function ArticlesPage() {
+  const { t, plural } = useI18n();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const view = parseViewState(searchParams.toString());
@@ -164,10 +165,10 @@ export function ArticlesPage() {
   const markAllDisabled = view.filter === 'favorites' || view.q.length > 0;
   const markAllHint =
     view.filter === 'favorites'
-      ? 'Indisponível no filtro Favoritos'
+      ? t('header.markAllOffFavorites')
       : view.q
-        ? 'Indisponível durante a busca'
-        : 'Marcar os artigos do recorte atual como lidos';
+        ? t('header.markAllOffSearch')
+        : t('header.markAllHint');
 
   const handleMarkAllRead = async () => {
     setMarkAllBusy(true);
@@ -181,7 +182,7 @@ export function ArticlesPage() {
       const result = await markAllRead(scope);
       articles.reload();
       reloadCounters();
-      setMessage(`${result.updated} artigos marcados como lidos.`);
+      setMessage(plural('list.markAllDone', result.updated));
     } catch (cause) {
       setMessage(errorMessage(cause));
     } finally {
@@ -263,12 +264,16 @@ export function ArticlesPage() {
   const sidebarError = feeds.error ?? folders.error ?? stats.error;
   const sidebarLoading = feeds.loading || folders.loading;
 
+  const filterTitle =
+    view.filter === 'all'
+      ? t('filters.allSidebar')
+      : t(`filters.${view.filter}`);
   const listTitle = view.feedId
-    ? (feedTitles.get(view.feedId) ?? filterLabel(view.filter))
+    ? (feedTitles.get(view.feedId) ?? filterTitle)
     : view.folderId
       ? (folders.data?.find((folder) => folder.id === view.folderId)?.name ??
-        filterLabel(view.filter))
-      : filterLabel(view.filter);
+        filterTitle)
+      : filterTitle;
 
   return (
     <AppShell
@@ -334,13 +339,15 @@ export function ArticlesPage() {
       list={
         <>
           <p className="visually-hidden" aria-live="polite">
-            {selected ? `Artigo selecionado: ${selected.title}` : ''}
+            {selected
+              ? t('list.selectedAnnounce', { title: selected.title })
+              : ''}
           </p>
           {message && (
             <div className={styles.banner} role="alert">
               <span>{message}</span>
               <button type="button" onClick={() => setMessage(null)}>
-                Fechar
+                {t('common.close')}
               </button>
             </div>
           )}
@@ -352,7 +359,7 @@ export function ArticlesPage() {
             loading={articles.loading}
             error={articles.error}
             selectedId={view.articleId}
-            filterLabel={listTitle}
+            title={listTitle}
             onSelect={(articleId) => updateView({ articleId })}
             onToggleFavorite={(article) => void toggleFavorite(article)}
             onRetry={articles.reload}
@@ -371,7 +378,7 @@ export function ArticlesPage() {
             onBack={() => updateView({ articleId: undefined })}
           />
         ) : (
-          <p className="placeholder">Selecione um artigo para ler</p>
+          <p className="placeholder">{t('reader.empty')}</p>
         )
       }
     />

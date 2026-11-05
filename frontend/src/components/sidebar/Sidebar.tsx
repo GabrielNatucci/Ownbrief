@@ -1,3 +1,4 @@
+import { useI18n } from '../../i18n';
 import { feedMonogram } from '../../lib/monogram';
 import { FILTERS } from '../../lib/query';
 import { CountBadge } from '../ui/CountBadge';
@@ -45,45 +46,48 @@ export function Sidebar({
   onAddFeed,
   onRetry
 }: SidebarProps) {
-  const activeFeeds = feeds.length;
+  const { t } = useI18n();
+  const noFeedOrFolder =
+    activeFeedId === undefined && activeFolderId === undefined;
 
-  const filterCounts: Record<string, number> = {
+  const counts: Record<string, number> = {
     unread: stats?.unread ?? 0,
     all: stats?.articles ?? 0,
     favorites: stats?.favorites ?? 0,
     today: todayCount
   };
 
-  const noFeedOrFolder =
-    activeFeedId === undefined && activeFolderId === undefined;
-
   return (
-    <nav className={styles.sidebar} aria-label="Navegação">
+    <nav className={styles.sidebar} aria-label={t('sidebar.filters')}>
       <div className={styles.scroll}>
-        <section className={styles.group} aria-label="Filtros">
-          <h2 className={styles.groupTitle}>Filtros</h2>
+        <section className={styles.group} aria-label={t('sidebar.filters')}>
+          <h2 className={styles.groupTitle}>{t('sidebar.filters')}</h2>
           <ul className={styles.list}>
-            {FILTERS.map((item) => {
-              const Icon = FILTER_ICONS[item.value];
-              const isActive = noFeedOrFolder && activeFilter === item.value;
-              const count = filterCounts[item.value] ?? 0;
+            {FILTERS.map((value) => {
+              const Icon = FILTER_ICONS[value];
+              const isActive = noFeedOrFolder && activeFilter === value;
+              const count = counts[value] ?? 0;
+              const label =
+                value === 'all'
+                  ? t('filters.allSidebar')
+                  : t(`filters.${value}`);
 
               return (
-                <li key={item.value}>
+                <li key={value}>
                   <button
                     type="button"
                     className={`${styles.item} ${isActive ? styles.active : ''}`}
                     aria-current={isActive ? 'true' : undefined}
-                    aria-label={`${item.sidebarLabel}, ${count} artigos`}
-                    onClick={() => onFilterChange(item.value)}
+                    aria-label={t('filters.countAria', { label, count })}
+                    onClick={() => onFilterChange(value)}
                   >
                     <Icon
-                      className={`${styles.icon} ${FILTER_ICON_CLASS[item.value]}`}
+                      className={`${styles.icon} ${FILTER_ICON_CLASS[value]}`}
                     />
-                    <span className={styles.name}>{item.sidebarLabel}</span>
+                    <span className={styles.name}>{label}</span>
                     <CountBadge
                       count={count}
-                      accent={item.value === 'unread' && isActive}
+                      accent={value === 'unread' && isActive}
                     />
                   </button>
                 </li>
@@ -92,14 +96,16 @@ export function Sidebar({
           </ul>
         </section>
 
-        <section className={styles.group} aria-label="Feeds">
+        <section className={styles.group} aria-label={t('sidebar.feeds')}>
           <div className={styles.groupHeader}>
-            <h2 className={styles.groupTitle}>Feeds</h2>
-            <span className={styles.groupMeta}>{activeFeeds} ativos</span>
+            <h2 className={styles.groupTitle}>{t('sidebar.feeds')}</h2>
+            <span className={styles.groupMeta}>
+              {t('sidebar.activeFeeds', { count: feeds.length })}
+            </span>
           </div>
 
           {loading && (
-            <div aria-busy="true" aria-label="Carregando feeds">
+            <div aria-busy="true" aria-label={t('sidebar.loadingFeeds')}>
               {SKELETON_ROWS.map((row) => (
                 <div key={row} className={styles.skeletonRow} />
               ))}
@@ -110,13 +116,13 @@ export function Sidebar({
             <div className={styles.errorBox} role="alert">
               <p>{error}</p>
               <button type="button" className={styles.retry} onClick={onRetry}>
-                Tentar novamente
+                {t('common.retry')}
               </button>
             </div>
           )}
 
           {!loading && !error && feeds.length === 0 && (
-            <p className={styles.empty}>Nenhum feed cadastrado.</p>
+            <p className={styles.empty}>{t('sidebar.noFeeds')}</p>
           )}
 
           {!loading && !error && feeds.length > 0 && (
@@ -131,7 +137,7 @@ export function Sidebar({
                       type="button"
                       className={`${styles.item} ${isActive ? styles.active : ''}`}
                       aria-current={isActive ? 'true' : undefined}
-                      aria-label={`${feed.title}, ${feed.unread_count} não lidos`}
+                      aria-label={`${feed.title}, ${feed.unread_count}`}
                       onClick={() =>
                         onFeedSelect(isActive ? undefined : feed.id)
                       }
@@ -154,11 +160,11 @@ export function Sidebar({
           )}
         </section>
 
-        <section className={styles.group} aria-label="Pastas">
-          <h2 className={styles.groupTitle}>Pastas</h2>
+        <section className={styles.group} aria-label={t('sidebar.folders')}>
+          <h2 className={styles.groupTitle}>{t('sidebar.folders')}</h2>
 
           {folders.length === 0 && !loading && (
-            <p className={styles.empty}>Nenhuma pasta criada.</p>
+            <p className={styles.empty}>{t('sidebar.noFolders')}</p>
           )}
 
           {folders.length > 0 && (
@@ -172,7 +178,7 @@ export function Sidebar({
                       type="button"
                       className={`${styles.item} ${isActive ? styles.active : ''}`}
                       aria-current={isActive ? 'true' : undefined}
-                      aria-label={`${folder.name}, ${folder.unread_count} não lidos`}
+                      aria-label={`${folder.name}, ${folder.unread_count}`}
                       onClick={() =>
                         onFolderSelect(isActive ? undefined : folder.id)
                       }
@@ -194,7 +200,7 @@ export function Sidebar({
       <footer className={styles.footer}>
         <button type="button" className={styles.addFeed} onClick={onAddFeed}>
           <PlusCircleIcon className={styles.addIcon} />
-          Adicionar Feed
+          {t('sidebar.addFeed')}
         </button>
       </footer>
     </nav>

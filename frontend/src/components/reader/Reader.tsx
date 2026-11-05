@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import type { Article } from '../../api/types';
 import type { TextScale } from '../../hooks/useTextScale';
+import { useI18n } from '../../i18n';
 import { parseArticleContent, plainText } from '../../lib/articleContent';
-import { formatDateTime, readingMinutes } from '../../lib/format';
+import { readingMinutes } from '../../lib/format';
 import { feedMonogram } from '../../lib/monogram';
 import { Monogram } from '../ui/Monogram';
 import { StarIcon, TextSizeIcon } from '../ui/icons';
@@ -37,8 +38,9 @@ export function Reader({
   scale,
   onCycleScale,
   onToggleFavorite,
-  onBack
+  onBack,
 }: ReaderProps) {
+  const { t, formatDateTime } = useI18n();
   const [copied, setCopied] = useState(false);
   const monogram = feedMonogram(feedTitle);
   const source = article.content || article.description;
@@ -66,7 +68,7 @@ export function Reader({
           <button
             type="button"
             className={styles.back}
-            aria-label="Voltar para a lista"
+            aria-label={t('reader.back')}
             onClick={onBack}
           >
             ‹
@@ -74,7 +76,8 @@ export function Reader({
         )}
         <span className={styles.feedChip}>{feedTitle}</span>
         <span className={styles.readingTime}>
-          {formatDateTime(article.published_at)} · {minutes} min de leitura
+          {formatDateTime(article.published_at)} ·{' '}
+          {t('reader.readingTime', { minutes })}
         </span>
 
         <div className={styles.actions}>
@@ -85,8 +88,8 @@ export function Reader({
             }`}
             aria-label={
               article.is_favorite
-                ? 'Remover dos favoritos'
-                : 'Adicionar aos favoritos'
+                ? t('common.removeFavorite')
+                : t('common.addFavorite')
             }
             aria-pressed={article.is_favorite}
             onClick={onToggleFavorite}
@@ -97,7 +100,9 @@ export function Reader({
           <button
             type="button"
             className={styles.iconButton}
-            aria-label={`Tamanho do texto: ${scale}`}
+            aria-label={t('reader.textSize', {
+              size: t(`reader.textSize.${scale}`),
+            })}
             onClick={onCycleScale}
           >
             <TextSizeIcon />
@@ -108,7 +113,7 @@ export function Reader({
             href={article.link}
             target="_blank"
             rel="noreferrer"
-            aria-label="Abrir no site"
+            aria-label={t('reader.openSite')}
           >
             <ExternalIcon />
           </a>
@@ -142,9 +147,9 @@ export function Reader({
         </div>
 
         <footer className={styles.footer}>
-          <span>Feed RSS original verificado via HTTPS</span>
+          <span>{t('reader.verified')}</span>
           <button type="button" className={styles.copy} onClick={copyLink}>
-            {copied ? 'Link copiado' : 'Copiar Link do Artigo'}
+            {copied ? t('reader.copied') : t('reader.copyLink')}
           </button>
         </footer>
       </div>

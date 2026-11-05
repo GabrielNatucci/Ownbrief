@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useI18n } from '../../i18n';
 import type { ContentBlock, InlineSpan } from '../../lib/articleContent';
 import styles from './ArticleBody.module.css';
 
@@ -49,10 +50,11 @@ function Inline({ spans }: { spans: InlineSpan[] }) {
 }
 
 export function ArticleBody({ blocks }: ArticleBodyProps) {
+  const { t } = useI18n();
   const parts = useMemo(() => keyed(blocks, 'b'), [blocks]);
 
   if (blocks.length === 0) {
-    return <p>Este feed não publica resumo nem conteúdo.</p>;
+    return <p>{t('reader.noContent')}</p>;
   }
 
   return (

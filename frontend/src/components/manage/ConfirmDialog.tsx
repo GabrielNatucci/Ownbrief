@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useI18n } from '../../i18n';
 import styles from './ConfirmDialog.module.css';
 
 interface ConfirmDialogProps {
@@ -13,11 +14,12 @@ interface ConfirmDialogProps {
 export function ConfirmDialog({
   title,
   description,
-  confirmLabel = 'Excluir',
+  confirmLabel,
   busy = false,
   onConfirm,
   onCancel
 }: ConfirmDialogProps) {
+  const { t } = useI18n();
   const confirmRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -44,7 +46,7 @@ export function ConfirmDialog({
         <p className={styles.description}>{description}</p>
         <div className={styles.actions}>
           <button type="button" className={styles.button} onClick={onCancel}>
-            Cancelar
+            {t('common.cancel')}
           </button>
           <button
             ref={confirmRef}
@@ -53,7 +55,7 @@ export function ConfirmDialog({
             disabled={busy}
             onClick={onConfirm}
           >
-            {busy ? 'Excluindo…' : confirmLabel}
+            {busy ? t('common.deleting') : (confirmLabel ?? t('common.delete'))}
           </button>
         </div>
       </dialog>

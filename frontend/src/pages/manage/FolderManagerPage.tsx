@@ -5,9 +5,11 @@ import type { Folder } from '../../api/types';
 import { ConfirmDialog } from '../../components/manage/ConfirmDialog';
 import { FolderPanel } from '../../components/manage/FolderPanel';
 import { useFolders } from '../../hooks/useFolders';
+import { useI18n } from '../../i18n';
 import styles from './managePage.module.css';
 
 export function FolderManagerPage() {
+  const { t } = useI18n();
   const folders = useFolders();
   const [message, setMessage] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<Folder | null>(null);
@@ -51,7 +53,7 @@ export function FolderManagerPage() {
   };
 
   return (
-    <section aria-label="Gerenciar pastas">
+    <section aria-label={t('manage.foldersSection')}>
       {message && (
         <output className={styles.message} aria-live="polite">
           {message}
@@ -69,8 +71,8 @@ export function FolderManagerPage() {
 
       {pendingDelete && (
         <ConfirmDialog
-          title="Excluir pasta"
-          description={`"${pendingDelete.name}" será removida. Os feeds dessa pasta continuam existindo, sem pasta.`}
+          title={t('folderPage.deleteTitle')}
+          description={t('folderPage.deleteBody', { name: pendingDelete.name })}
           busy={busy}
           onConfirm={() => void handleDelete()}
           onCancel={() => setPendingDelete(null)}

@@ -1,13 +1,8 @@
+import { useI18n } from '../../i18n';
 import { type ArticleFilter, FILTERS } from '../../lib/query';
 import { AnimatedThemeToggler } from '../ui/AnimatedThemeToggler';
-import {
-  CheckAllIcon,
-  ChevronDownIcon,
-  GlobeIcon,
-  PanelIcon,
-  SearchIcon,
-  SyncIcon
-} from '../ui/icons';
+import { LanguageMenu } from '../ui/LanguageMenu';
+import { CheckAllIcon, PanelIcon, SearchIcon, SyncIcon } from '../ui/icons';
 import styles from './Header.module.css';
 
 export interface HeaderProps {
@@ -27,7 +22,7 @@ export interface HeaderProps {
   searchInputRef?: React.RefObject<HTMLInputElement>;
 }
 
-const SEGMENTS = FILTERS.filter((item) => item.value !== 'today');
+const SEGMENTS = FILTERS.filter((value) => value !== 'today');
 
 export function Header({
   filter,
@@ -45,15 +40,17 @@ export function Header({
   onToggleSidebar,
   searchInputRef
 }: HeaderProps) {
+  const { t } = useI18n();
+
   return (
     <div className={styles.header}>
-      <div
-        className={`${styles.left} ${sidebarOpen ? '' : styles.leftCollapsed}`}
-      >
+      <div className={styles.left}>
         <button
           type="button"
           className={styles.panelButton}
-          aria-label={sidebarOpen ? 'Recolher painel' : 'Abrir painel'}
+          aria-label={
+            sidebarOpen ? t('header.panel.close') : t('header.panel.open')
+          }
           aria-expanded={sidebarOpen}
           aria-controls="app-sidebar"
           onClick={onToggleSidebar}
@@ -63,18 +60,21 @@ export function Header({
       </div>
 
       <div className={styles.center}>
-        <fieldset className={styles.segment} aria-label="Filtro de artigos">
-          {SEGMENTS.map((item) => (
+        <fieldset
+          className={styles.segment}
+          aria-label={t('filters.groupLabel')}
+        >
+          {SEGMENTS.map((value) => (
             <button
-              key={item.value}
+              key={value}
               type="button"
               className={`${styles.segmentButton} ${
-                filter === item.value ? styles.segmentActive : ''
+                filter === value ? styles.segmentActive : ''
               }`}
-              aria-pressed={filter === item.value}
-              onClick={() => onFilterChange(item.value)}
+              aria-pressed={filter === value}
+              onClick={() => onFilterChange(value)}
             >
-              {item.label}
+              {t(`filters.${value}`)}
             </button>
           ))}
         </fieldset>
@@ -89,12 +89,14 @@ export function Header({
             className={syncing ? styles.spin : styles.syncIcon}
             size={13}
           />
-          {syncing ? 'Sincronizando…' : 'Sincronizar'}
+          {syncing ? t('header.syncing') : t('header.sync')}
         </button>
       </div>
 
       <div className={styles.right}>
-        {!online && <span className={styles.offline}>API offline</span>}
+        {!online && (
+          <span className={styles.offline}>{t('header.offline')}</span>
+        )}
 
         <div className={styles.search}>
           <SearchIcon className={styles.searchIcon} size={11} />
@@ -103,13 +105,11 @@ export function Header({
             className={styles.input}
             value={query}
             onChange={(event) => onQueryChange(event.target.value)}
-            placeholder="Buscar artigos..."
-            aria-label="Buscar artigos"
+            placeholder={t('header.searchPlaceholder')}
+            aria-label={t('header.searchLabel')}
           />
           <kbd className={styles.kbd}>⌘K</kbd>
         </div>
-
-        <AnimatedThemeToggler />
 
         <span className={styles.divider} aria-hidden="true" />
 
@@ -117,7 +117,7 @@ export function Header({
           <button
             type="button"
             className={styles.checkButton}
-            aria-label="Marcar todos como lidos"
+            aria-label={t('header.markAll')}
             title={markAllHint}
             disabled={markAllDisabled || markAllBusy}
             onClick={onMarkAllRead}
@@ -126,15 +126,9 @@ export function Header({
           </button>
         )}
 
-        <button
-          type="button"
-          className={styles.language}
-          aria-label="Idioma: português"
-        >
-          <GlobeIcon size={13} />
-          <span className={styles.languageCode}>PT</span>
-          <ChevronDownIcon size={7} />
-        </button>
+        <AnimatedThemeToggler />
+
+        <LanguageMenu />
       </div>
     </div>
   );

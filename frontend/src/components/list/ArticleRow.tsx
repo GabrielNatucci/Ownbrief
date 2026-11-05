@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { Article } from '../../api/types';
-import { plainText, relativeTime } from '../../lib/format';
+import { useI18n } from '../../i18n';
+import { plainText } from '../../lib/format';
 import { feedMonogram } from '../../lib/monogram';
 import { Monogram } from '../ui/Monogram';
 import { StarIcon } from '../ui/icons';
@@ -21,6 +22,7 @@ export function ArticleRow({
   onSelect,
   onToggleFavorite
 }: ArticleRowProps) {
+  const { t, formatRelative } = useI18n();
   const rowRef = useRef<HTMLLIElement>(null);
   const monogram = feedMonogram(feedTitle);
 
@@ -63,7 +65,7 @@ export function ArticleRow({
             •
           </span>
           <span className={styles.time}>
-            {relativeTime(article.published_at)}
+            {formatRelative(article.published_at)}
           </span>
         </span>
 
@@ -76,8 +78,8 @@ export function ArticleRow({
         className={`${styles.star} ${article.is_favorite ? styles.starActive : ''}`}
         aria-label={
           article.is_favorite
-            ? 'Remover dos favoritos'
-            : 'Adicionar aos favoritos'
+            ? t('common.removeFavorite')
+            : t('common.addFavorite')
         }
         aria-pressed={article.is_favorite}
         onClick={onToggleFavorite}

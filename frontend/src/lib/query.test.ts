@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  filterLabel,
   parseViewState,
   startOfTodayUtc,
   toArticleFilters,
@@ -72,12 +71,5 @@ describe('toArticleFilters', () => {
   it('trims the query and drops it when empty', () => {
     expect(toArticleFilters({ filter: 'all', q: '  ' }).q).toBeUndefined();
     expect(toArticleFilters({ filter: 'all', q: ' rss ' }).q).toBe('rss');
-  });
-});
-
-describe('filterLabel', () => {
-  it('returns the human label', () => {
-    expect(filterLabel('unread')).toBe('Não Lidos');
-    expect(filterLabel('today')).toBe('Hoje');
   });
 });

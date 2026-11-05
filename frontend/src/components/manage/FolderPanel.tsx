@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Folder } from '../../api/types';
+import { useI18n } from '../../i18n';
 import styles from './FolderPanel.module.css';
 
 interface FolderPanelProps {
@@ -19,6 +20,7 @@ export function FolderPanel({
   onRename,
   onDelete
 }: FolderPanelProps) {
+  const { t } = useI18n();
   const [name, setName] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingName, setEditingName] = useState('');
@@ -37,20 +39,20 @@ export function FolderPanel({
   };
 
   return (
-    <section className={styles.panel} aria-label="Pastas">
+    <section className={styles.panel} aria-label={t('sidebar.folders')}>
       <form className={styles.createForm} onSubmit={submitCreate}>
         <label className="visually-hidden" htmlFor="folder-name">
-          Nome da nova pasta
+          {t('folderPage.createLabel')}
         </label>
         <input
           id="folder-name"
           className={styles.input}
           value={name}
           onChange={(event) => setName(event.target.value)}
-          placeholder="Nome da pasta"
+          placeholder={t('folderPage.createPlaceholder')}
         />
         <button type="submit" className={styles.submit} disabled={busy}>
-          Criar pasta
+          {t('folderPage.create')}
         </button>
       </form>
 
@@ -61,7 +63,7 @@ export function FolderPanel({
       )}
 
       {folders.length === 0 ? (
-        <p className={styles.empty}>Nenhuma pasta criada.</p>
+        <p className={styles.empty}>{t('folderPage.empty')}</p>
       ) : (
         <ul className={styles.list}>
           {folders.map((folder) => (
@@ -72,7 +74,7 @@ export function FolderPanel({
                     className="visually-hidden"
                     htmlFor={`rename-${folder.id}`}
                   >
-                    Novo nome para {folder.name}
+                    {t('folderPage.renameLabel', { name: folder.name })}
                   </label>
                   <input
                     id={`rename-${folder.id}`}
@@ -85,21 +87,24 @@ export function FolderPanel({
                     className={styles.action}
                     onClick={() => submitRename(folder)}
                   >
-                    Salvar
+                    {t('folderPage.save')}
                   </button>
                   <button
                     type="button"
                     className={styles.action}
                     onClick={() => setEditingId(null)}
                   >
-                    Cancelar
+                    {t('common.cancel')}
                   </button>
                 </>
               ) : (
                 <>
                   <span className={styles.name}>{folder.name}</span>
                   <span className={styles.count}>
-                    {folder.feeds_count} feeds · {folder.unread_count} não lidos
+                    {t('folderPage.counts', {
+                      feeds: folder.feeds_count,
+                      unread: folder.unread_count
+                    })}
                   </span>
                   <button
                     type="button"
@@ -109,14 +114,14 @@ export function FolderPanel({
                       setEditingName(folder.name);
                     }}
                   >
-                    Renomear
+                    {t('folderPage.rename')}
                   </button>
                   <button
                     type="button"
                     className={`${styles.action} ${styles.delete}`}
                     onClick={() => onDelete(folder)}
                   >
-                    Excluir
+                    {t('common.delete')}
                   </button>
                 </>
               )}
