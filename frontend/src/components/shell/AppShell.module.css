@@ -46,8 +46,12 @@
     grid-template-columns: 0 var(--w-list) minmax(0, 1fr);
   }
 
+  /* Keep the pane in the grid flow: display:none would shift the other columns. */
   .shell[data-sidebar="closed"] .sidebar {
-    display: none;
+    width: 0;
+    overflow: hidden;
+    visibility: hidden;
+    border-right: 0;
   }
 }
 
