@@ -30,7 +30,7 @@
   border: 1px solid var(--color-brand);
   border-radius: var(--radius-control);
   background: var(--color-brand);
-  color: #ffffff;
+  color: var(--color-on-accent);
   font-size: var(--text-base);
   font-weight: 600;
   cursor: pointer;
@@ -74,15 +74,15 @@
 }
 
 .delete {
-  border-color: #ffd6d3;
-  color: #c4322b;
+  border-color: var(--color-danger-border);
+  color: var(--color-danger);
 }
 
 .error {
   margin: 0;
   padding: var(--space-2) var(--space-4);
   font-size: var(--text-base);
-  color: #c4322b;
+  color: var(--color-danger);
 }
 
 .empty {

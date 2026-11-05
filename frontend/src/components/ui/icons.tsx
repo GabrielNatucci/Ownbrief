@@ -75,15 +75,6 @@ export function PlusCircleIcon({ size = 14, className }: IconProps) {
   );
 }
 
-export function GearIcon({ size = 14, className }: IconProps) {
-  return (
-    <svg {...base(size)} aria-hidden="true" className={className}>
-      <circle cx="8" cy="8" r="2" />
-      <path d="M8 1.5v1.7M8 12.8v1.7M1.5 8h1.7M12.8 8h1.7M3.4 3.4l1.2 1.2M11.4 11.4l1.2 1.2M12.6 3.4l-1.2 1.2M4.6 11.4l-1.2 1.2" />
-    </svg>
-  );
-}
-
 export function SearchIcon({ size = 14, className }: IconProps) {
   return (
     <svg {...base(size)} aria-hidden="true" className={className}>

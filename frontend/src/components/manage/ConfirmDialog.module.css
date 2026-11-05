@@ -44,9 +44,9 @@
 }
 
 .danger {
-  border-color: #ff3b30;
-  background: #ff3b30;
-  color: #ffffff;
+  border-color: var(--color-danger-solid);
+  background: var(--color-danger-solid);
+  color: var(--color-on-accent);
   font-weight: 600;
 }
 

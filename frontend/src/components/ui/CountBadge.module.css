@@ -11,6 +11,6 @@
 
 .accent {
   background: var(--color-brand);
-  color: #ffffff;
+  color: var(--color-on-accent);
   font-weight: 600;
 }

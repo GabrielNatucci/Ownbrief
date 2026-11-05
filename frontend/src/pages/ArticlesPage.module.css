@@ -4,9 +4,9 @@
   justify-content: space-between;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-4);
-  border-bottom: 1px solid #ffe2bd;
-  background: #fff4e5;
-  color: #a9691f;
+  border-bottom: 1px solid var(--color-warning-border);
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
   font-size: var(--text-base);
 }
 

@@ -103,22 +103,22 @@
 
 .selected .feed,
 .selected .title {
-  color: #ffffff;
+  color: var(--color-on-accent);
 }
 
 .selected .time,
 .selected .separator {
-  color: #c3ddff;
+  color: var(--color-on-selected-muted);
 }
 
 .selected .excerpt {
-  color: #dbeaff;
+  color: var(--color-on-selected-body);
 }
 
 .selected .dot {
-  background: #ffffff;
+  background: var(--color-on-accent);
 }
 
 .selected .star {
-  color: #ffffff;
+  color: var(--color-on-accent);
 }

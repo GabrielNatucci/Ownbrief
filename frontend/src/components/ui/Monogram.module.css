@@ -5,7 +5,7 @@
   width: 24px;
   height: 24px;
   border-radius: 6px;
-  color: #ffffff;
+  color: var(--color-on-accent);
   font-size: 9px;
   font-weight: 600;
   letter-spacing: 0.2px;

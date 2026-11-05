@@ -49,7 +49,7 @@
 }
 
 .error {
-  color: #c4322b;
+  color: var(--color-danger);
 }
 
 .ok {
@@ -72,8 +72,8 @@
 }
 
 .delete {
-  border-color: #ffd6d3;
-  color: #c4322b;
+  border-color: var(--color-danger-border);
+  color: var(--color-danger);
 }
 
 .message {

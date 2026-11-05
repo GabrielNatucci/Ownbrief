@@ -52,3 +52,21 @@ a {
   white-space: nowrap;
   border: 0;
 }
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html[data-theme-transition="active"]::view-transition-group(root) {
+  animation-duration: var(--theme-toggle-duration, 420ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  html[data-theme-transition="active"]::view-transition-group(root) {
+    animation: none !important;
+  }
+}

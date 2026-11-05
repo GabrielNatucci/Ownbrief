@@ -5,6 +5,9 @@ import { App } from './App';
 import '@fontsource-variable/inter';
 import './styles/tokens.css';
 import './styles/global.css';
+import { bootstrapTheme } from './lib/theme';
+
+bootstrapTheme();
 
 const container = document.getElementById('root');
 

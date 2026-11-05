@@ -6,7 +6,6 @@ import {
   AllArticlesIcon,
   CalendarIcon,
   FolderIcon,
-  GearIcon,
   PlusCircleIcon,
   StarIcon,
   UnreadIcon
@@ -196,13 +195,6 @@ export function Sidebar({
         <button type="button" className={styles.addFeed} onClick={onAddFeed}>
           <PlusCircleIcon className={styles.addIcon} />
           Adicionar Feed
-        </button>
-        <button
-          type="button"
-          className={styles.gear}
-          aria-label="Configurações"
-        >
-          <GearIcon />
         </button>
       </footer>
     </nav>

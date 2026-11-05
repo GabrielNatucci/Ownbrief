@@ -40,7 +40,7 @@
   border: 0;
   border-radius: 5px;
   background: transparent;
-  color: #545458;
+  color: var(--color-icon-strong);
   cursor: pointer;
 }
 
@@ -65,7 +65,7 @@
   border: 0;
   border-radius: 5px;
   background: transparent;
-  color: #69696b;
+  color: var(--color-tab-inactive);
   font-size: 12px;
   cursor: pointer;
 }
@@ -83,10 +83,10 @@
   gap: 7px;
   height: 30px;
   padding: 0 13px;
-  border: 1px solid #dfdfe4;
+  border: 1px solid var(--color-control-border);
   border-radius: 7px;
   background: var(--color-surface);
-  color: #3c3c40;
+  color: var(--color-control-text);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -132,7 +132,7 @@
 
 .searchIcon {
   flex: 0 0 auto;
-  color: #919196;
+  color: var(--color-search-icon);
 }
 
 .input {
@@ -146,7 +146,7 @@
 }
 
 .input::placeholder {
-  color: #919196;
+  color: var(--color-search-icon);
 }
 
 .input:focus-visible {
@@ -162,7 +162,7 @@
   font-family: var(--font-mono);
   font-size: 10px;
   line-height: 18px;
-  color: #b1b1b3;
+  color: var(--color-kbd);
 }
 
 .checkButton {
@@ -175,7 +175,7 @@
   border: 0;
   border-radius: 5px;
   background: transparent;
-  color: #606063;
+  color: var(--color-check);
   cursor: pointer;
 }
 
@@ -191,7 +191,7 @@
 .divider {
   width: 1px;
   height: 15px;
-  background: #e4e4ea;
+  background: var(--color-divider-strong);
 }
 
 .language {
@@ -203,7 +203,7 @@
   border: 0;
   border-radius: 5px;
   background: transparent;
-  color: #515155;
+  color: var(--color-icon-strong);
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
@@ -220,8 +220,8 @@
 .offline {
   padding: 2px 6px;
   border-radius: 4px;
-  background: #fff4e5;
-  color: #a9691f;
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
   font-size: 10px;
   font-weight: 600;
   white-space: nowrap;

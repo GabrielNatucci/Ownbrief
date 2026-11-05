@@ -144,7 +144,7 @@
 .footer {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   height: 46px;
   padding: 0 var(--space-3);
   border-top: 1px solid var(--color-footer-border);
@@ -166,13 +166,4 @@
 
 .addIcon {
   color: var(--color-brand);
-}
-
-.gear {
-  display: flex;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-text-secondary);
-  cursor: pointer;
 }

@@ -1,4 +1,5 @@
 import { type ArticleFilter, FILTERS } from '../../lib/query';
+import { AnimatedThemeToggler } from '../ui/AnimatedThemeToggler';
 import {
   CheckAllIcon,
   ChevronDownIcon,
@@ -107,6 +108,8 @@ export function Header({
           />
           <kbd className={styles.kbd}>⌘K</kbd>
         </div>
+
+        <AnimatedThemeToggler />
 
         <span className={styles.divider} aria-hidden="true" />
 

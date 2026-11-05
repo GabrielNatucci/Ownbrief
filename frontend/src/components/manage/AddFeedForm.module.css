@@ -39,7 +39,7 @@
   border: 1px solid var(--color-brand);
   border-radius: var(--radius-control);
   background: var(--color-brand);
-  color: #ffffff;
+  color: var(--color-on-accent);
   font-size: var(--text-base);
   font-weight: 600;
   cursor: pointer;
@@ -54,7 +54,7 @@
   grid-column: 1 / -1;
   margin: 0;
   font-size: var(--text-base);
-  color: #c4322b;
+  color: var(--color-danger);
 }
 
 .success {
@@ -62,7 +62,7 @@
   grid-column: 1 / -1;
   margin: 0;
   font-size: var(--text-base);
-  color: #1c7c47;
+  color: var(--color-success);
 }
 
 @media (max-width: 760px) {
