@@ -32,15 +32,7 @@ export function formatDateTime(iso: string): string {
   });
 }
 
-export function plainText(value: string | null | undefined): string {
-  if (!value) {
-    return '';
-  }
-  return value
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+export { plainText } from './articleContent';
 
 export function toParagraphs(value: string | null | undefined): string[] {
   if (!value) {

@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { Article } from '../../api/types';
 import type { TextScale } from '../../hooks/useTextScale';
-import { formatDateTime, readingMinutes, toParagraphs } from '../../lib/format';
+import { parseArticleContent, plainText } from '../../lib/articleContent';
+import { formatDateTime, readingMinutes } from '../../lib/format';
 import { feedMonogram } from '../../lib/monogram';
 import { Monogram } from '../ui/Monogram';
 import { StarIcon, TextSizeIcon } from '../ui/icons';
+import { ArticleBody } from './ArticleBody';
 import styles from './Reader.module.css';
 
 interface ReaderProps {
@@ -39,8 +41,12 @@ export function Reader({
 }: ReaderProps) {
   const [copied, setCopied] = useState(false);
   const monogram = feedMonogram(feedTitle);
-  const paragraphs = toParagraphs(article.content || article.description);
-  const minutes = readingMinutes(paragraphs.join(' '));
+  const source = article.content || article.description;
+  const blocks = useMemo(
+    () => parseArticleContent(source, article.link),
+    [source, article.link]
+  );
+  const minutes = readingMinutes(plainText(source));
   const site = siteName(feedSiteUrl, feedTitle);
 
   const copyLink = async () => {
@@ -132,13 +138,7 @@ export function Reader({
         </div>
 
         <div className={`${styles.body} ${styles[scale]}`}>
-          {paragraphs.length === 0 && (
-            <p>Este feed não publica resumo nem conteúdo.</p>
-          )}
-          {paragraphs.map((paragraph, index) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: static feed content, never reordered
-            <p key={index}>{paragraph}</p>
-          ))}
+          <ArticleBody blocks={blocks} />
         </div>
 
         <footer className={styles.footer}>
