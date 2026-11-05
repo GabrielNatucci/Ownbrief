@@ -56,6 +56,7 @@ export function ArticlesPage() {
   const searchTimer = useRef<number | undefined>(undefined);
   // Selection mirror updated synchronously, so rapid key presses never read a stale url.
   const selectionRef = useRef<string | undefined>(view.articleId);
+  const itemsRef = useRef<Article[]>([]);
   selectionRef.current = view.articleId;
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -97,6 +98,7 @@ export function ArticlesPage() {
   }, [allFeeds.data]);
 
   const items = articles.data?.items ?? [];
+  itemsRef.current = items;
   const inList = view.articleId
     ? (items.find((article) => article.id === view.articleId) ?? null)
     : null;
@@ -236,8 +238,10 @@ export function ArticlesPage() {
         return;
       }
 
+      const currentItems = itemsRef.current;
+
       if (event.key === 'j' || event.key === 'k') {
-        if (items.length === 0) return;
+        if (currentItems.length === 0) return;
         const currentIndex = items.findIndex(
           (article) => article.id === view.articleId
         );
@@ -245,13 +249,18 @@ export function ArticlesPage() {
         const nextIndex =
           currentIndex === -1
             ? 0
-            : Math.min(items.length - 1, Math.max(0, currentIndex + step));
+            : Math.min(
+                currentItems.length - 1,
+                Math.max(0, currentIndex + step)
+              );
         event.preventDefault();
-        updateView({ articleId: items[nextIndex]?.id });
+        updateView({ articleId: currentItems[nextIndex]?.id });
         return;
       }
 
-      const article = items.find((item) => item.id === view.articleId);
+      const article = currentItems.find(
+        (item) => item.id === selectionRef.current
+      );
       if (!article) return;
 
       if (event.key === 'm') {
