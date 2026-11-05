@@ -2,6 +2,7 @@ import { Check, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { ApiError, errorMessage } from '../../api/client';
 import { createFeed } from '../../api/feeds';
+import { createFolder } from '../../api/folders';
 import type { Feed, Folder } from '../../api/types';
 import { useI18n } from '../../i18n';
 import styles from './AddFeedModal.module.css';
@@ -11,6 +12,7 @@ interface AddFeedModalProps {
   folders: Folder[];
   onClose: () => void;
   onCreated: (feed: Feed) => void;
+  onFolderCreated?: () => void;
 }
 
 const URL_PATTERN = /^https?:\/\/\S+$/i;
@@ -19,17 +21,28 @@ export function AddFeedModal({
   open,
   folders,
   onClose,
-  onCreated
+  onCreated,
+  onFolderCreated
 }: AddFeedModalProps) {
   const { t } = useI18n();
   const [url, setUrl] = useState('');
   const [name, setName] = useState('');
   const [folderId, setFolderId] = useState('');
   const [busy, setBusy] = useState(false);
+  const [newFolderName, setNewFolderName] = useState('');
+  const [creatingFolder, setCreatingFolder] = useState(false);
+  const [folderMode, setFolderMode] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const urlRef = useRef<HTMLInputElement>(null);
+  const folderInputRef = useRef<HTMLInputElement>(null);
 
   const looksValid = URL_PATTERN.test(url.trim());
+
+  useEffect(() => {
+    if (folderMode) {
+      folderInputRef.current?.focus();
+    }
+  }, [folderMode]);
 
   useEffect(() => {
     if (!open) {
@@ -64,6 +77,23 @@ export function AddFeedModal({
     setFolderId('');
     setError(null);
     onClose();
+  };
+
+  const submitFolder = async () => {
+    const value = newFolderName.trim();
+    if (!value) return;
+    setCreatingFolder(true);
+    try {
+      const folder = await createFolder(value);
+      setFolderId(folder.id);
+      setNewFolderName('');
+      setFolderMode(false);
+      onFolderCreated?.();
+    } catch (cause) {
+      setError(errorMessage(cause));
+    } finally {
+      setCreatingFolder(false);
+    }
   };
 
   const submit = async (event: React.FormEvent) => {
@@ -182,8 +212,16 @@ export function AddFeedModal({
               <select
                 id="add-feed-folder"
                 className={styles.select}
-                value={folderId}
-                onChange={(event) => setFolderId(event.target.value)}
+                value={folderMode ? '__new' : folderId}
+                onChange={(event) => {
+                  if (event.target.value === '__new') {
+                    setFolderMode(true);
+                    setFolderId('');
+                    return;
+                  }
+                  setFolderMode(false);
+                  setFolderId(event.target.value);
+                }}
               >
                 <option value="">{t('addFeed.noFolder')}</option>
                 {folders.map((folder) => (
@@ -191,7 +229,29 @@ export function AddFeedModal({
                     {folder.name}
                   </option>
                 ))}
+                <option value="__new">{t('addFeed.newFolder')}</option>
               </select>
+
+              {folderMode && (
+                <div className={styles.newFolderRow}>
+                  <input
+                    className={styles.input}
+                    value={newFolderName}
+                    onChange={(event) => setNewFolderName(event.target.value)}
+                    placeholder={t('folderPage.createPlaceholder')}
+                    aria-label={t('folderPage.createLabel')}
+                    ref={folderInputRef}
+                  />
+                  <button
+                    type="button"
+                    className={styles.submit}
+                    onClick={() => void submitFolder()}
+                    disabled={creatingFolder}
+                  >
+                    {t('addFeed.createFolder')}
+                  </button>
+                </div>
+              )}
             </div>
 
             {error && (

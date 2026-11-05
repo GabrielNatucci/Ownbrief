@@ -15,5 +15,7 @@ export interface SidebarProps {
   onFolderSelect: (folderId: string | undefined) => void;
   onFeedSelect: (feedId: string | undefined) => void;
   onAddFeed: () => void;
+  onRenameFolder: (folder: Folder) => void;
+  onDeleteFolder: (folder: Folder) => void;
   onRetry: () => void;
 }

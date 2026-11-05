@@ -167,3 +167,67 @@
 .addIcon {
   color: var(--color-brand);
 }
+
+.folderRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 4px 0 8px;
+  border-radius: 6px;
+}
+
+.folderRow:hover {
+  background: var(--color-hover);
+}
+
+.folderRow:has(.activeRow) {
+  background: var(--color-active);
+}
+
+.folderLink {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-size: var(--text-base);
+  text-align: left;
+  cursor: pointer;
+}
+
+.activeRow {
+  font-weight: 600;
+}
+
+.folderCount {
+  min-width: 12px;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  text-align: right;
+}
+
+.rowAction {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.rowAction:hover {
+  background: var(--color-active);
+  color: var(--color-text-primary);
+}

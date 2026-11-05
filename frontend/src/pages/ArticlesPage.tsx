@@ -3,13 +3,16 @@ import { useSearchParams } from 'react-router-dom';
 import { markAllRead, setFavorite, setRead } from '../api/articles';
 import { errorMessage } from '../api/client';
 import { syncAllFeeds } from '../api/feeds';
-import type { Article } from '../api/types';
+import { deleteFolder } from '../api/folders';
+import type { Article, Folder } from '../api/types';
 import { AddFeedModal } from '../components/feeds/AddFeedModal';
 import { ArticleList } from '../components/list/ArticleList';
 import { Reader } from '../components/reader/Reader';
 import { AppShell } from '../components/shell/AppShell';
 import { Header } from '../components/shell/Header';
+import { RenameFolderDialog } from '../components/sidebar/RenameFolderDialog';
 import { Sidebar } from '../components/sidebar/Sidebar';
+import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { useArticle } from '../hooks/useArticle';
 import { useArticles } from '../hooks/useArticles';
 import { useFeeds } from '../hooks/useFeeds';
@@ -38,6 +41,9 @@ export function ArticlesPage() {
   const [syncing, setSyncing] = useState(false);
   const [markAllBusy, setMarkAllBusy] = useState(false);
   const [addFeedOpen, setAddFeedOpen] = useState(false);
+  const [renamingFolder, setRenamingFolder] = useState<Folder | null>(null);
+  const [deletingFolder, setDeletingFolder] = useState<Folder | null>(null);
+  const [folderBusy, setFolderBusy] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(() => {
     const isDesktop = window.matchMedia('(min-width: 1180px)').matches;
     if (!isDesktop) {
@@ -331,6 +337,8 @@ export function ArticlesPage() {
               updateView({ feedId, folderId: undefined, articleId: undefined })
             }
             onAddFeed={() => setAddFeedOpen(true)}
+            onRenameFolder={(folder) => setRenamingFolder(folder)}
+            onDeleteFolder={(folder) => setDeletingFolder(folder)}
             onRetry={() => {
               feeds.reload();
               folders.reload();
@@ -397,7 +405,44 @@ export function ArticlesPage() {
           articles.reload();
           today.reload();
         }}
+        onFolderCreated={() => folders.reload()}
       />
+
+      <RenameFolderDialog
+        folder={renamingFolder}
+        onClose={() => setRenamingFolder(null)}
+        onSaved={() => folders.reload()}
+      />
+
+      {deletingFolder && (
+        <ConfirmDialog
+          title={t('folderPage.deleteTitle')}
+          description={t('folderPage.deleteBody', {
+            name: deletingFolder.name
+          })}
+          busy={folderBusy}
+          onCancel={() => setDeletingFolder(null)}
+          onConfirm={() => {
+            void (async () => {
+              setFolderBusy(true);
+              try {
+                await deleteFolder(deletingFolder.id);
+                setDeletingFolder(null);
+                folders.reload();
+                feeds.reload();
+                allFeeds.reload();
+                stats.reload();
+                articles.reload();
+                today.reload();
+              } catch (cause) {
+                setMessage(errorMessage(cause));
+              } finally {
+                setFolderBusy(false);
+              }
+            })();
+          }}
+        />
+      )}
     </>
   );
 }

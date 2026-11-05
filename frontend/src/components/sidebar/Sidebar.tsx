@@ -1,3 +1,4 @@
+import { Pencil, Trash2 } from 'lucide-react';
 import { useI18n } from '../../i18n';
 import { feedMonogram } from '../../lib/monogram';
 import { FILTERS } from '../../lib/query';
@@ -44,6 +45,8 @@ export function Sidebar({
   onFolderSelect,
   onFeedSelect,
   onAddFeed,
+  onRenameFolder,
+  onDeleteFolder,
   onRetry
 }: SidebarProps) {
   const { t } = useI18n();
@@ -176,10 +179,10 @@ export function Sidebar({
                 const isActive = activeFolderId === folder.id;
 
                 return (
-                  <li key={folder.id}>
+                  <li key={folder.id} className={styles.folderRow}>
                     <button
                       type="button"
-                      className={`${styles.item} ${isActive ? styles.active : ''}`}
+                      className={`${styles.folderLink} ${isActive ? styles.activeRow : ''}`}
                       aria-current={isActive ? 'true' : undefined}
                       aria-label={t('sidebar.folderAria', {
                         name: folder.name,
@@ -193,7 +196,27 @@ export function Sidebar({
                         className={`${styles.icon} ${styles.iconFolder}`}
                       />
                       <span className={styles.name}>{folder.name}</span>
-                      <CountBadge count={folder.unread_count} />
+                    </button>
+
+                    <span className={styles.folderCount}>
+                      {folder.unread_count}
+                    </span>
+
+                    <button
+                      type="button"
+                      className={styles.rowAction}
+                      aria-label={`${t('folderPage.rename')}: ${folder.name}`}
+                      onClick={() => onRenameFolder(folder)}
+                    >
+                      <Pencil size={11} />
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.rowAction}
+                      aria-label={`${t('folderPage.deleteFolder')}: ${folder.name}`}
+                      onClick={() => onDeleteFolder(folder)}
+                    >
+                      <Trash2 size={11} />
                     </button>
                   </li>
                 );
