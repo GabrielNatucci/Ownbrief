@@ -353,6 +353,64 @@ export function Sidebar({
 
           {(folders.length > 0 || isCreating) && (
             <ul className={styles.list}>
+              {isCreating && (
+                <li>
+                  <div
+                    className={`${styles.folderRow} ${styles.folderRowEditing}`}
+                  >
+                    <div className={styles.folderLink}>
+                      <FolderIcon
+                        className={`${styles.icon} ${styles.iconFolder}`}
+                      />
+                      <input
+                        ref={editInputRef}
+                        className={styles.nameInput}
+                        value={draftName}
+                        aria-label={t('folderPage.createLabel')}
+                        placeholder={t('folderPage.createPlaceholder')}
+                        aria-invalid={createError ? true : undefined}
+                        aria-describedby={
+                          createError ? 'folder-create-error' : undefined
+                        }
+                        readOnly={isCreatingSaving}
+                        onChange={(event) => {
+                          setDraftName(event.target.value);
+                          if (createError) setEditError(null);
+                        }}
+                        onBlur={() => {
+                          if (skipBlurRef.current) {
+                            skipBlurRef.current = false;
+                            return;
+                          }
+                          void commitCreate(false);
+                        }}
+                        onKeyDown={(event) => {
+                          if (event.key === 'Enter') {
+                            event.preventDefault();
+                            void commitCreate(true);
+                          }
+                          if (event.key === 'Escape') {
+                            event.preventDefault();
+                            cancelEdit(CREATE_ROW_ID);
+                          }
+                        }}
+                      />
+                    </div>
+
+                    <span className={styles.folderCount} />
+                  </div>
+
+                  {createError && (
+                    <p
+                      id="folder-create-error"
+                      className={styles.editError}
+                      role="alert"
+                    >
+                      {createError}
+                    </p>
+                  )}
+                </li>
+              )}
               {folders.map((folder) => {
                 const isActive = activeFolderId === folder.id;
                 const isEditing = editingRowId === folder.id;
@@ -501,65 +559,6 @@ export function Sidebar({
                   </li>
                 );
               })}
-
-              {isCreating && (
-                <li>
-                  <div
-                    className={`${styles.folderRow} ${styles.folderRowEditing}`}
-                  >
-                    <div className={styles.folderLink}>
-                      <FolderIcon
-                        className={`${styles.icon} ${styles.iconFolder}`}
-                      />
-                      <input
-                        ref={editInputRef}
-                        className={styles.nameInput}
-                        value={draftName}
-                        aria-label={t('folderPage.createLabel')}
-                        placeholder={t('folderPage.createPlaceholder')}
-                        aria-invalid={createError ? true : undefined}
-                        aria-describedby={
-                          createError ? 'folder-create-error' : undefined
-                        }
-                        readOnly={isCreatingSaving}
-                        onChange={(event) => {
-                          setDraftName(event.target.value);
-                          if (createError) setEditError(null);
-                        }}
-                        onBlur={() => {
-                          if (skipBlurRef.current) {
-                            skipBlurRef.current = false;
-                            return;
-                          }
-                          void commitCreate(false);
-                        }}
-                        onKeyDown={(event) => {
-                          if (event.key === 'Enter') {
-                            event.preventDefault();
-                            void commitCreate(true);
-                          }
-                          if (event.key === 'Escape') {
-                            event.preventDefault();
-                            cancelEdit(CREATE_ROW_ID);
-                          }
-                        }}
-                      />
-                    </div>
-
-                    <span className={styles.folderCount} />
-                  </div>
-
-                  {createError && (
-                    <p
-                      id="folder-create-error"
-                      className={styles.editError}
-                      role="alert"
-                    >
-                      {createError}
-                    </p>
-                  )}
-                </li>
-              )}
             </ul>
           )}
         </section>
