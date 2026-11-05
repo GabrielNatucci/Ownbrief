@@ -80,14 +80,14 @@
 .sync {
   display: flex;
   align-items: center;
-  gap: 6px;
-  height: 26px;
-  padding: 0 9px;
+  gap: 7px;
+  height: 30px;
+  padding: 0 13px;
   border: 1px solid #dfdfe4;
   border-radius: 7px;
   background: var(--color-surface);
   color: #3c3c40;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
 }
