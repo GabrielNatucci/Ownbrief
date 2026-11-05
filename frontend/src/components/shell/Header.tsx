@@ -86,7 +86,7 @@ export function Header({
         >
           <SyncIcon
             className={syncing ? styles.spin : styles.syncIcon}
-            size={11}
+            size={13}
           />
           {syncing ? 'Sincronizando…' : 'Sincronizar'}
         </button>
