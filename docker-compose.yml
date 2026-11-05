@@ -5,11 +5,11 @@ services:
     image: postgres:16-alpine
     env_file: .env
     ports:
-      - "5432:5432"
+      - '5432:5432'
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
       interval: 5s
       timeout: 5s
       retries: 10
@@ -22,22 +22,39 @@ services:
       # Dentro do Compose o banco é o serviço `db`, não localhost.
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
     ports:
-      - "8000:8000"
+      - '8000:8000'
     depends_on:
       db:
         condition: service_healthy
     healthcheck:
       test:
         [
-          "CMD",
-          "python",
-          "-c",
-          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')",
+          'CMD',
+          'python',
+          '-c',
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"
         ]
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 20s
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        # Resolvido pelo navegador, não pelo container.
+        VITE_API_URL: http://localhost:8000
+    ports:
+      - '3000:80'
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q -O - http://127.0.0.1/health || exit 1']
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
 volumes:
   pgdata:
