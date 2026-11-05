@@ -6,13 +6,17 @@ test('switches to english and persists the choice', async ({ page }) => {
   await page.getByRole('button', { name: /Idioma/ }).click();
   await page.getByRole('menuitemradio', { name: /English/ }).click();
 
-  await expect(page.getByRole('button', { name: 'Unread' })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Unread', exact: true })
+  ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Sync' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.lang)).toBe('en');
 
   await page.reload();
 
-  await expect(page.getByRole('button', { name: 'Unread' })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Unread', exact: true })
+  ).toBeVisible();
   await expect(
     page.getByRole('button', { name: /Language: English/ })
   ).toBeVisible();
@@ -24,7 +28,9 @@ test('switches to spanish', async ({ page }) => {
   await page.getByRole('button', { name: /Idioma/ }).click();
   await page.getByRole('menuitemradio', { name: /Español/ }).click();
 
-  await expect(page.getByRole('button', { name: 'No leídos' })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'No leídos', exact: true })
+  ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Sincronizar' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.lang)).toBe('es');
 });

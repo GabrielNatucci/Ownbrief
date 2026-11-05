@@ -12,6 +12,8 @@ export default defineConfig({
   reporter: [['list']],
   use: {
     baseURL,
+    // The app falls back to navigator.language; tests assert Portuguese copy.
+    locale: 'pt-BR',
     trace: 'on-first-retry'
   },
   projects: [

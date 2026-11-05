@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { markAllRead, setFavorite, setRead } from '../api/articles';
 import { errorMessage } from '../api/client';
 import { syncAllFeeds } from '../api/feeds';
 import type { Article } from '../api/types';
+import { AddFeedModal } from '../components/feeds/AddFeedModal';
 import { ArticleList } from '../components/list/ArticleList';
 import { Reader } from '../components/reader/Reader';
 import { AppShell } from '../components/shell/AppShell';
@@ -31,12 +32,12 @@ const SEARCH_DEBOUNCE_MS = 300;
 export function ArticlesPage() {
   const { t, plural } = useI18n();
   const [searchParams, setSearchParams] = useSearchParams();
-  const navigate = useNavigate();
   const view = parseViewState(searchParams.toString());
 
   const [query, setQuery] = useState(view.q);
   const [syncing, setSyncing] = useState(false);
   const [markAllBusy, setMarkAllBusy] = useState(false);
+  const [addFeedOpen, setAddFeedOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(() => {
     const isDesktop = window.matchMedia('(min-width: 1180px)').matches;
     if (!isDesktop) {
@@ -276,111 +277,127 @@ export function ArticlesPage() {
       : filterTitle;
 
   return (
-    <AppShell
-      sidebarOpen={sidebarOpen}
-      view={selected ? 'reader' : 'list'}
-      onCloseSidebar={() => setSidebarOpen(false)}
-      header={
-        <Header
-          filter={view.filter}
-          onFilterChange={(filter) =>
-            updateView({ filter, articleId: undefined })
-          }
-          query={query}
-          onQueryChange={handleQueryChange}
-          onSync={handleSync}
-          syncing={syncing}
-          online={health.online}
-          markAllBusy={markAllBusy}
-          markAllDisabled={markAllDisabled}
-          markAllHint={markAllHint}
-          onMarkAllRead={() => void handleMarkAllRead()}
-          sidebarOpen={sidebarOpen}
-          onToggleSidebar={() => {
-            setSidebarOpen((current) => {
-              const next = !current;
-              if (window.matchMedia('(min-width: 1180px)').matches) {
-                window.localStorage.setItem('sidebar.open', String(next));
-              }
-              return next;
-            });
-          }}
-          searchInputRef={searchInputRef}
-        />
-      }
-      sidebar={
-        <Sidebar
-          stats={stats.data}
-          folders={folders.data ?? []}
-          feeds={feeds.data ?? []}
-          todayCount={today.data?.total ?? 0}
-          activeFilter={view.filter}
-          activeFolderId={view.folderId}
-          activeFeedId={view.feedId}
-          loading={sidebarLoading}
-          error={sidebarError}
-          onFilterChange={(filter) =>
-            updateView({ filter, articleId: undefined })
-          }
-          onFolderSelect={(folderId) =>
-            updateView({ folderId, feedId: undefined, articleId: undefined })
-          }
-          onFeedSelect={(feedId) =>
-            updateView({ feedId, folderId: undefined, articleId: undefined })
-          }
-          onAddFeed={() => navigate('/manage/feeds')}
-          onRetry={() => {
-            feeds.reload();
-            folders.reload();
-            stats.reload();
-          }}
-        />
-      }
-      list={
-        <>
-          <p className="visually-hidden" aria-live="polite">
-            {selected
-              ? t('list.selectedAnnounce', { title: selected.title })
-              : ''}
-          </p>
-          {message && (
-            <div className={styles.banner} role="alert">
-              <span>{message}</span>
-              <button type="button" onClick={() => setMessage(null)}>
-                {t('common.close')}
-              </button>
-            </div>
-          )}
-          <ArticleList
-            articles={items}
-            feedTitles={feedTitles}
-            total={articles.data?.total ?? 0}
-            lastSyncedAt={stats.data?.last_synced_at ?? null}
-            loading={articles.loading}
-            error={articles.error}
-            selectedId={view.articleId}
-            title={listTitle}
-            onSelect={(articleId) => updateView({ articleId })}
-            onToggleFavorite={(article) => void toggleFavorite(article)}
-            onRetry={articles.reload}
+    <>
+      <AppShell
+        sidebarOpen={sidebarOpen}
+        view={selected ? 'reader' : 'list'}
+        onCloseSidebar={() => setSidebarOpen(false)}
+        header={
+          <Header
+            filter={view.filter}
+            onFilterChange={(filter) =>
+              updateView({ filter, articleId: undefined })
+            }
+            query={query}
+            onQueryChange={handleQueryChange}
+            onSync={handleSync}
+            syncing={syncing}
+            online={health.online}
+            markAllBusy={markAllBusy}
+            markAllDisabled={markAllDisabled}
+            markAllHint={markAllHint}
+            onMarkAllRead={() => void handleMarkAllRead()}
+            sidebarOpen={sidebarOpen}
+            onToggleSidebar={() => {
+              setSidebarOpen((current) => {
+                const next = !current;
+                if (window.matchMedia('(min-width: 1180px)').matches) {
+                  window.localStorage.setItem('sidebar.open', String(next));
+                }
+                return next;
+              });
+            }}
+            searchInputRef={searchInputRef}
           />
-        </>
-      }
-      reader={
-        selected ? (
-          <Reader
-            article={selected}
-            feedTitle={feedTitles.get(selected.feed_id) ?? 'Feed'}
-            feedSiteUrl={selectedFeed?.site_url ?? null}
-            scale={scale}
-            onCycleScale={cycleScale}
-            onToggleFavorite={() => void toggleFavorite(selected)}
-            onBack={() => updateView({ articleId: undefined })}
+        }
+        sidebar={
+          <Sidebar
+            stats={stats.data}
+            folders={folders.data ?? []}
+            feeds={feeds.data ?? []}
+            todayCount={today.data?.total ?? 0}
+            activeFilter={view.filter}
+            activeFolderId={view.folderId}
+            activeFeedId={view.feedId}
+            loading={sidebarLoading}
+            error={sidebarError}
+            onFilterChange={(filter) =>
+              updateView({ filter, articleId: undefined })
+            }
+            onFolderSelect={(folderId) =>
+              updateView({ folderId, feedId: undefined, articleId: undefined })
+            }
+            onFeedSelect={(feedId) =>
+              updateView({ feedId, folderId: undefined, articleId: undefined })
+            }
+            onAddFeed={() => setAddFeedOpen(true)}
+            onRetry={() => {
+              feeds.reload();
+              folders.reload();
+              stats.reload();
+            }}
           />
-        ) : (
-          <p className="placeholder">{t('reader.empty')}</p>
-        )
-      }
-    />
+        }
+        list={
+          <>
+            <p className="visually-hidden" aria-live="polite">
+              {selected
+                ? t('list.selectedAnnounce', { title: selected.title })
+                : ''}
+            </p>
+            {message && (
+              <div className={styles.banner} role="alert">
+                <span>{message}</span>
+                <button type="button" onClick={() => setMessage(null)}>
+                  {t('common.close')}
+                </button>
+              </div>
+            )}
+            <ArticleList
+              articles={items}
+              feedTitles={feedTitles}
+              total={articles.data?.total ?? 0}
+              lastSyncedAt={stats.data?.last_synced_at ?? null}
+              loading={articles.loading}
+              error={articles.error}
+              selectedId={view.articleId}
+              title={listTitle}
+              onSelect={(articleId) => updateView({ articleId })}
+              onToggleFavorite={(article) => void toggleFavorite(article)}
+              onRetry={articles.reload}
+            />
+          </>
+        }
+        reader={
+          selected ? (
+            <Reader
+              article={selected}
+              feedTitle={feedTitles.get(selected.feed_id) ?? 'Feed'}
+              feedSiteUrl={selectedFeed?.site_url ?? null}
+              scale={scale}
+              onCycleScale={cycleScale}
+              onToggleFavorite={() => void toggleFavorite(selected)}
+              onBack={() => updateView({ articleId: undefined })}
+            />
+          ) : (
+            <p className="placeholder">{t('reader.empty')}</p>
+          )
+        }
+      />
+
+      <AddFeedModal
+        open={addFeedOpen}
+        folders={folders.data ?? []}
+        onClose={() => setAddFeedOpen(false)}
+        onCreated={() => {
+          feeds.reload();
+          allFeeds.reload();
+          folders.reload();
+          stats.reload();
+          articles.reload();
+          today.reload();
+        }}
+      />
+    </>
   );
 }

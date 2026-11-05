@@ -137,7 +137,10 @@ export function Sidebar({
                       type="button"
                       className={`${styles.item} ${isActive ? styles.active : ''}`}
                       aria-current={isActive ? 'true' : undefined}
-                      aria-label={`${feed.title}, ${feed.unread_count}`}
+                      aria-label={t('sidebar.feedAria', {
+                        title: feed.title,
+                        count: feed.unread_count
+                      })}
                       onClick={() =>
                         onFeedSelect(isActive ? undefined : feed.id)
                       }
@@ -178,7 +181,10 @@ export function Sidebar({
                       type="button"
                       className={`${styles.item} ${isActive ? styles.active : ''}`}
                       aria-current={isActive ? 'true' : undefined}
-                      aria-label={`${folder.name}, ${folder.unread_count}`}
+                      aria-label={t('sidebar.folderAria', {
+                        name: folder.name,
+                        count: folder.unread_count
+                      })}
                       onClick={() =>
                         onFolderSelect(isActive ? undefined : folder.id)
                       }

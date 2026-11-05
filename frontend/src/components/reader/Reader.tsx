@@ -38,7 +38,7 @@ export function Reader({
   scale,
   onCycleScale,
   onToggleFavorite,
-  onBack,
+  onBack
 }: ReaderProps) {
   const { t, formatDateTime } = useI18n();
   const [copied, setCopied] = useState(false);
@@ -101,7 +101,7 @@ export function Reader({
             type="button"
             className={styles.iconButton}
             aria-label={t('reader.textSize', {
-              size: t(`reader.textSize.${scale}`),
+              size: t(`reader.textSize.${scale}`)
             })}
             onClick={onCycleScale}
           >
