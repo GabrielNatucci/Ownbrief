@@ -3,8 +3,8 @@
 Agregador de notícias RSS/Atom: você cadastra feeds, o backend baixa e normaliza os
 itens, e eles ficam organizados em pastas, com estado de leitura e favoritos.
 
-**Estado atual:** backend completo e testado. O frontend será implementado em etapa
-posterior (por isso o Docker Compose ainda sobe apenas `db` e `api`).
+**Estado atual:** aplicação completa — backend, frontend e os dois testados, tudo
+executável por `docker compose up` (`db`, `api` e `web`).
 
 ## Objetivo e tema
 
@@ -25,6 +25,8 @@ apenas CRUD.
 - Marcar como lido/não lido e favorito, individualmente ou em lote (por feed, pasta ou ids)
 - Estatísticas para dashboard: totais, não lidos, favoritos, feeds em erro e último sync
 - Healthcheck que verifica o banco de dados, não só o processo
+- Interface web de três painéis (filtros/feeds, lista e leitor), com buscar, atalhos
+  de teclado (`j`/`k`, `m`, `s`, `⌘K`), favoritos, tema de leitura ajustável e responsivo
 
 ## Tecnologias
 
@@ -38,7 +40,12 @@ apenas CRUD.
 | HTTP (ingestão) | httpx |
 | Parser de feeds | feedparser |
 | Validação | Pydantic v2 + pydantic-settings |
-| Testes | Pytest + pytest-cov |
+| Frontend | React 18 + TypeScript + Vite |
+| Estilo | CSS Modules + design tokens em custom properties |
+| Testes de UI | Vitest + Testing Library |
+| Testes E2E | Playwright (Chromium) |
+| Servidor do frontend | nginx (build estático) |
+| Testes de API | Pytest + pytest-cov |
 | Lint/formatação | Ruff |
 | Infra | Docker + Docker Compose |
 | CI | GitHub Actions |
@@ -60,7 +67,13 @@ apenas CRUD.
 │   ├── tests/                  # suíte offline
 │   ├── Dockerfile
 │   └── pyproject.toml
-├── .github/workflows/backend.yml
+├── frontend/
+│   ├── src/{api,hooks,components,pages,lib,styles}
+│   ├── e2e/                  # Playwright
+│   ├── Dockerfile            # node build → nginx
+│   └── package.json
+├── scripts/seed-e2e.sql      # dados determinísticos para o E2E
+├── .github/workflows/{backend,frontend,e2e}.yml
 ├── docker-compose.yml
 ├── Makefile
 └── .env.example
@@ -98,7 +111,7 @@ Compose o serviço `api` recebe a URL com host `db`, definida no `docker-compose
 
 ```bash
 make env        # cria .env a partir de .env.example
-make up         # sobe db + api (aplica migrações no start)
+make up         # sobe db + api + web (aplica migrações no start)
 make ps         # estado dos serviços
 make logs       # logs da API
 make down       # derruba a stack (preserva os dados)
@@ -107,6 +120,7 @@ make down-v     # derruba e apaga o volume do banco
 
 Acesso:
 
+- Aplicação: http://localhost:3000
 - API: http://localhost:8000
 - Documentação interativa: http://localhost:8000/docs
 - Healthcheck: http://localhost:8000/health
@@ -121,9 +135,10 @@ Teste rápido pela documentação:
 ### Desenvolvimento local
 
 ```bash
-make install    # cria o ambiente Poetry com Python 3.12 e instala dependências
+make install    # Poetry (Python 3.12) + npm (frontend)
 make migrate    # aplica migrações
 make run        # uvicorn com reload em :8000
+make web        # Vite em :5173, falando com a API em :8000
 ```
 
 A alteração de código exige rebuild quando a API roda em container:
@@ -157,13 +172,18 @@ aponta divergência entre os models e o banco.
 ## Testes e qualidade
 
 ```bash
-make test    # pytest
-make cov     # pytest com cobertura
-make lint    # ruff check + ruff format --check
-make fmt     # corrige e formata
+make test          # pytest + vitest
+make test-backend  # pytest
+make test-frontend # vitest
+make e2e           # Playwright contra a stack do Compose
+make cov           # pytest com cobertura
+make lint          # ruff + biome
+make fmt           # corrige e formata os dois lados
 ```
 
-- 58 testes, cobertura de 96% (`app/services` e `app/api` acima de 90%)
+- Backend: 60 testes, cobertura de 96% (`app/services` e `app/api` acima de 90%)
+- Frontend: 32 testes de componente/lógica (Vitest + Testing Library)
+- E2E: 27 cenários Playwright cobrindo shell, filtros, leitura, gestão e responsivo
 - A suíte roda **100% offline**: o único ponto que toca rede é `fetch_feed_bytes`, substituído
   nos testes; o banco é SQLite em memória, criado e descartado por teste
 - CI: `.github/workflows/backend.yml` roda lint, formatação e testes em push e pull request,
@@ -205,8 +225,9 @@ Códigos usados: `400` documento que não é RSS/Atom, `404` recurso inexistente
   dezenas é suficiente, mas não escala para milhares.
 - **Busca textual usa `ILIKE`**: não há índice de texto; funciona bem no volume atual,
   mas degrada com muitos registros.
-- **Frontend ainda não implementado**: as funcionalidades acima são acessíveis via API e
-  documentação interativa.
+- **E2E depende de dados semeados**: `scripts/seed-e2e.sql` cria 80 artigos determinísticos;
+  no CI o workflow roda esse seed antes do Playwright.
+- **Sem i18n nem tema escuro**: o seletor de idioma do protótipo não foi implementado.
 
 ## Documentação adicional
 
