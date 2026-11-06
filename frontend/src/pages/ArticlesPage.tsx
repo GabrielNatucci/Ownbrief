@@ -386,6 +386,19 @@ export function ArticlesPage() {
                 }
               })();
             }}
+            onRemoveFromFolder={(feed) => {
+              void (async () => {
+                try {
+                  await updateFeed(feed.id, { folder_id: null });
+                  feeds.reload();
+                  allFeeds.reload();
+                  folders.reload();
+                  stats.reload();
+                } catch (cause) {
+                  setMessage(errorMessage(cause));
+                }
+              })();
+            }}
             onRetry={() => {
               feeds.reload();
               folders.reload();

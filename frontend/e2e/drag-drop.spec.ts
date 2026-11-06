@@ -12,6 +12,12 @@ async function createFolder(
   return (await response.json()) as { id: string; name: string };
 }
 
+// The feed row also renders a "Remove from folder" action, so anchor the
+// accessible-name match on the feed title instead of matching it anywhere.
+function feedName(title: string) {
+  return new RegExp(`^${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`);
+}
+
 test('dragging a feed onto a folder moves it there', async ({ page }) => {
   const name = `E2E Drop ${Date.now()}`;
   const folder = await createFolder(page, name);
@@ -29,7 +35,7 @@ test('dragging a feed onto a folder moves it there', async ({ page }) => {
   const feedItem = page
     .getByRole('complementary', { name: /Filtros/ })
     .getByRole('region', { name: 'Feeds' })
-    .getByRole('button', { name: new RegExp(feed?.title ?? '') });
+    .getByRole('button', { name: feedName(feed?.title ?? '') });
 
   const folderRow = page
     .getByRole('complementary', { name: /Filtros/ })
@@ -50,6 +56,51 @@ test('dragging a feed onto a folder moves it there', async ({ page }) => {
     data: { folder_id: null }
   });
   await page.request.delete(`${API}/folders/${folder.id}`);
+});
+
+test('a feed can be removed from its folder from the sidebar', async ({
+  page
+}) => {
+  const name = `E2E Remove ${Date.now()}`;
+  const folder = await createFolder(page, name);
+
+  const feeds = (await (await page.request.get(`${API}/feeds`)).json()) as {
+    id: string;
+    title: string;
+    folder_id: string | null;
+  }[];
+  const feed = feeds[0];
+  if (!feed) throw new Error('E2E setup needs at least one seeded feed');
+
+  const originalFolderId = feed.folder_id;
+
+  try {
+    const moved = await page.request.patch(`${API}/feeds/${feed.id}`, {
+      data: { folder_id: folder.id }
+    });
+    expect(moved.ok()).toBeTruthy();
+
+    await page.goto(`/articles?folder=${folder.id}`);
+
+    await page
+      .getByRole('complementary', { name: /Filtros/ })
+      .getByRole('region', { name: 'Feeds' })
+      .getByRole('button', { name: `Remover da pasta: ${feed.title}` })
+      .click();
+
+    await expect
+      .poll(async () => {
+        const response = await page.request.get(`${API}/feeds/${feed.id}`);
+        const body = (await response.json()) as { folder_id: string | null };
+        return body.folder_id;
+      })
+      .toBeNull();
+  } finally {
+    await page.request.patch(`${API}/feeds/${feed.id}`, {
+      data: { folder_id: originalFolderId ?? null }
+    });
+    await page.request.delete(`${API}/folders/${folder.id}`);
+  }
 });
 
 test('the folder highlights while a feed is dragged over it', async ({

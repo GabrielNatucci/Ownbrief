@@ -181,6 +181,36 @@
   background: var(--color-hover);
 }
 
+.feedRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding-right: 4px;
+  border-radius: 6px;
+}
+
+.feedRow:hover {
+  background: var(--color-hover);
+}
+
+.feedRowActive,
+.feedRowActive:hover {
+  background: var(--color-active);
+}
+
+/* The row owns the background so the action button shares the hover state. */
+.feedRow .item,
+.feedRow .item:hover {
+  background: transparent;
+}
+
+.feedButton {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
 .folderRowEditing,
 .folderRowEditing:hover {
   background: var(--color-hover);

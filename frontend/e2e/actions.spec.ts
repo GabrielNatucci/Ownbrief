@@ -2,6 +2,12 @@ import { expect, test } from '@playwright/test';
 
 const API = 'http://127.0.0.1:8000/api/v1';
 
+// The feed row also renders a "Remove from folder" action, so anchor the
+// accessible-name match on the feed title instead of matching it anywhere.
+function feedName(title: string) {
+  return new RegExp(`^${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`);
+}
+
 test('mark all read is disabled in the favorites filter', async ({ page }) => {
   await page.goto('/articles?filter=favorites');
 
@@ -32,7 +38,7 @@ test('mark all read clears the selected feed and can be restored', async ({
   await page.goto('/articles');
   const feedButton = page
     .getByRole('region', { name: 'Feeds' })
-    .getByRole('button', { name: new RegExp(feed?.title ?? '') });
+    .getByRole('button', { name: feedName(feed?.title ?? '') });
   await feedButton.click();
   await expect(page).toHaveURL(/feed=/);
 

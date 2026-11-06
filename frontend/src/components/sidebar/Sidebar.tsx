@@ -1,4 +1,4 @@
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { FolderMinus, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { ApiError, errorMessage } from '../../api/client';
 import type { Folder } from '../../api/types';
@@ -54,6 +54,7 @@ export function Sidebar({
   onRenameFolder,
   onDeleteFolder,
   onMoveFeed,
+  onRemoveFromFolder,
   onCreateFolder,
   onRetry
 }: SidebarProps) {
@@ -289,42 +290,59 @@ export function Sidebar({
 
                 return (
                   <li key={feed.id}>
-                    <button
-                      type="button"
-                      draggable
-                      title={t('sidebar.dragHint')}
-                      className={`${styles.item} ${isActive ? styles.active : ''} ${
-                        draggingFeed === feed.id ? styles.dragging : ''
+                    <div
+                      className={`${styles.feedRow} ${
+                        isActive ? styles.feedRowActive : ''
                       }`}
-                      aria-current={isActive ? 'true' : undefined}
-                      aria-label={t('sidebar.feedAria', {
-                        title: feed.title,
-                        count: feed.unread_count
-                      })}
-                      onClick={() =>
-                        onFeedSelect(isActive ? undefined : feed.id)
-                      }
-                      onDragStart={(event) => {
-                        event.dataTransfer.setData('text/plain', feed.id);
-                        event.dataTransfer.effectAllowed = 'move';
-                        setDraggingFeed(feed.id);
-                      }}
-                      onDragEnd={() => {
-                        setDraggingFeed(null);
-                        setDropTarget(null);
-                      }}
                     >
-                      <Monogram
-                        initials={monogram.initials}
-                        color={monogram.color}
-                      />
-                      <span
-                        className={`${styles.name} ${feed.last_error ? styles.muted : ''}`}
+                      <button
+                        type="button"
+                        draggable
+                        title={t('sidebar.dragHint')}
+                        className={`${styles.item} ${styles.feedButton} ${
+                          isActive ? styles.active : ''
+                        } ${draggingFeed === feed.id ? styles.dragging : ''}`}
+                        aria-current={isActive ? 'true' : undefined}
+                        aria-label={t('sidebar.feedAria', {
+                          title: feed.title,
+                          count: feed.unread_count
+                        })}
+                        onClick={() =>
+                          onFeedSelect(isActive ? undefined : feed.id)
+                        }
+                        onDragStart={(event) => {
+                          event.dataTransfer.setData('text/plain', feed.id);
+                          event.dataTransfer.effectAllowed = 'move';
+                          setDraggingFeed(feed.id);
+                        }}
+                        onDragEnd={() => {
+                          setDraggingFeed(null);
+                          setDropTarget(null);
+                        }}
                       >
-                        {feed.title}
-                      </span>
-                      <CountBadge count={feed.unread_count} />
-                    </button>
+                        <Monogram
+                          initials={monogram.initials}
+                          color={monogram.color}
+                        />
+                        <span
+                          className={`${styles.name} ${feed.last_error ? styles.muted : ''}`}
+                        >
+                          {feed.title}
+                        </span>
+                        <CountBadge count={feed.unread_count} />
+                      </button>
+
+                      {feed.folder_id && (
+                        <button
+                          type="button"
+                          className={styles.rowAction}
+                          aria-label={`${t('sidebar.removeFromFolder')}: ${feed.title}`}
+                          onClick={() => onRemoveFromFolder(feed)}
+                        >
+                          <FolderMinus size={11} strokeWidth={1.75} />
+                        </button>
+                      )}
+                    </div>
                   </li>
                 );
               })}
