@@ -228,7 +228,7 @@
 
 .nameInput:focus-visible {
   border-color: var(--color-brand);
-  outline: 2px solid var(--color-brand);
+  outline: 2px solid color-mix(in srgb, var(--color-brand) 22%, transparent);
   outline-offset: 0;
 }
 
