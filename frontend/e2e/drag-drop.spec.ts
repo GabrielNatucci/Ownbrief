@@ -80,6 +80,14 @@ test('a feed can be removed from its folder from the sidebar', async ({
     });
     expect(moved.ok()).toBeTruthy();
 
+    await page.goto('/articles');
+    await expect(
+      page
+        .getByRole('complementary', { name: /Filtros/ })
+        .getByRole('region', { name: 'Feeds' })
+        .getByRole('button', { name: `Remover da pasta: ${feed.title}` })
+    ).toHaveCount(0);
+
     await page.goto(`/articles?folder=${folder.id}`);
 
     await page

@@ -332,7 +332,7 @@ export function Sidebar({
                         <CountBadge count={feed.unread_count} />
                       </button>
 
-                      {feed.folder_id && (
+                      {activeFolderId && feed.folder_id && (
                         <button
                           type="button"
                           className={styles.rowAction}
