@@ -102,6 +102,7 @@ Copie `.env.example` para `.env` (`make env` faz isso).
 | `API_V1_PREFIX` | não | `/api/v1` | prefixo dos routers |
 | `FEED_FETCH_TIMEOUT` | não | `10` | timeout por feed, em segundos |
 | `LOG_LEVEL` | não | `INFO` | nível de log da API |
+| `VITE_API_URL` | não | `http://localhost:8000` | URL da API embutida no build do frontend; é build arg do Compose, não vai no `.env` |
 
 `DATABASE_URL` e `CORS_ORIGINS` não têm valor padrão no código: sem elas a aplicação
 falha no boot, por decisão deliberada. Em execução local use `localhost`; dentro do
@@ -227,7 +228,9 @@ Códigos usados: `400` documento que não é RSS/Atom, `404` recurso inexistente
   mas degrada com muitos registros.
 - **E2E depende de dados semeados**: `scripts/seed-e2e.sql` cria 80 artigos determinísticos;
   no CI o workflow roda esse seed antes do Playwright.
-- **Sem i18n nem tema escuro**: o seletor de idioma do protótipo não foi implementado.
+- **Idiomas e tema limitados**: a interface fala PT-BR, EN e ES (detectados do navegador, com
+  troca manual no header) e tem tema claro/escuro persistido; o conteúdo dos artigos nunca é
+  traduzido.
 
 ## Documentação adicional
 
