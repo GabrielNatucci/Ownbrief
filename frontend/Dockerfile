@@ -1,9 +1,12 @@
+# syntax=docker/dockerfile:1
+
 FROM node:20-alpine AS build
 
 WORKDIR /app
 
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN --mount=type=cache,target=/root/.npm \
+    npm ci --no-audit --no-fund --fetch-retries=5 --fetch-retry-maxtimeout=120000
 
 COPY . .
 
