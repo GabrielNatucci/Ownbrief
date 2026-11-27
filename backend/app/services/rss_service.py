@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.models.article import Article
 
-USER_AGENT = "rss-news-aggregator/0.1"
+USER_AGENT = "ownbrief/0.1"
 MAX_FEED_BYTES = 5 * 1024 * 1024
 MAX_TITLE = 500
 MAX_LINK = 2048

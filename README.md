@@ -1,7 +1,8 @@
-# RSS News Aggregator — Projeto Final C216
+# Ownbrief — Projeto Final C216
 
-Agregador de notícias RSS/Atom: você cadastra feeds, o backend baixa e normaliza os
-itens, e eles ficam organizados em pastas, com estado de leitura e favoritos.
+Ownbrief (*own* + *brief*) é um agregador de notícias RSS/Atom: você cadastra feeds, o
+backend baixa e normaliza os itens, e eles ficam organizados em pastas, com estado de
+leitura e favoritos — as suas fontes, resumidas em um único briefing.
 
 **Estado atual:** aplicação completa — backend, frontend e os dois testados, tudo
 executável por `docker compose up` (`db`, `api` e `web`).
@@ -27,6 +28,18 @@ apenas CRUD.
 - Healthcheck que verifica o banco de dados, não só o processo
 - Interface web de três painéis (filtros/feeds, lista e leitor), com buscar, atalhos
   de teclado (`j`/`k`, `m`, `s`, `⌘K`), favoritos, tema de leitura ajustável e responsivo
+
+## Identidade
+
+**ownbrief** — de *own* (seu) + *brief* (resumo): as suas fontes em um único briefing.
+
+| Elemento | Definição |
+| --- | --- |
+| Marca | três barras que encurtam como um resumo; a última em lima, o "sinal" de algo novo |
+| Cores | índigo `#4F46E5` (ação e seleção) e lima `#C6F24E` (destaque pontual) |
+| Tipografia | Inter Variable na interface; wordmark minúsculo com tracking fechado |
+| Tom | direto e calmo — "seu briefing", não "sua central de notícias" |
+| Aplicação | wordmark na sidebar, favicon em `frontend/public/favicon.svg`, título e meta tags em `index.html`, cores em `styles/tokens.css` |
 
 ## Tecnologias
 
@@ -69,6 +82,7 @@ apenas CRUD.
 │   └── pyproject.toml
 ├── frontend/
 │   ├── src/{api,hooks,components,pages,lib,styles}
+│   ├── public/favicon.svg    # marca Ownbrief
 │   ├── e2e/                  # Playwright
 │   ├── Dockerfile            # node build → nginx
 │   └── package.json
@@ -96,9 +110,9 @@ Copie `.env.example` para `.env` (`make env` faz isso).
 | --- | --- | --- | --- |
 | `DATABASE_URL` | sim | — | conexão SQLAlchemy |
 | `CORS_ORIGINS` | sim | — | origens liberadas, separadas por vírgula |
-| `POSTGRES_USER` | sim | `rss` | inicialização do container |
-| `POSTGRES_PASSWORD` | sim | `rss` | inicialização do container |
-| `POSTGRES_DB` | sim | `rss` | inicialização do container |
+| `POSTGRES_USER` | sim | `ownbrief` | inicialização do container |
+| `POSTGRES_PASSWORD` | sim | `ownbrief` | inicialização do container |
+| `POSTGRES_DB` | sim | `ownbrief` | inicialização do container |
 | `API_V1_PREFIX` | não | `/api/v1` | prefixo dos routers |
 | `FEED_FETCH_TIMEOUT` | não | `10` | timeout por feed, em segundos |
 | `LOG_LEVEL` | não | `INFO` | nível de log da API |

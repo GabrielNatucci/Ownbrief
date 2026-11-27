@@ -43,7 +43,7 @@ jobs:
           exit 1
 
       - name: Seed deterministic data
-        run: docker compose exec -T db psql -U rss -d rss -v ON_ERROR_STOP=1 < scripts/seed-e2e.sql
+        run: docker compose exec -T db psql -U ownbrief -d ownbrief -v ON_ERROR_STOP=1 < scripts/seed-e2e.sql
 
       - uses: actions/setup-node@v4
         with:

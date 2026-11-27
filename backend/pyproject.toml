@@ -1,7 +1,7 @@
 [project]
-name = "rss-aggregator-backend"
+name = "ownbrief-backend"
 version = "0.1.0"
-description = "API REST de agregacao de noticias RSS/Atom"
+description = "API REST do Ownbrief, agregador de noticias RSS/Atom"
 authors = [
     {name = "Pettecco",email = "petterson.ikaro@gec.inatel.br"}
 ]

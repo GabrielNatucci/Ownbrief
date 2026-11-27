@@ -3,6 +3,8 @@ export type Locale = 'pt-BR' | 'en' | 'es';
 export type Messages = Record<string, string>;
 
 const ptBR: Messages = {
+  'brand.name': 'ownbrief',
+  'brand.tagline': 'seu briefing de notícias',
   'filters.unread': 'Não Lidos',
   'filters.all': 'Todos',
   'filters.favorites': 'Favoritos',
@@ -115,6 +117,8 @@ const ptBR: Messages = {
 };
 
 const en: Messages = {
+  'brand.name': 'ownbrief',
+  'brand.tagline': 'your news briefing',
   'filters.unread': 'Unread',
   'filters.all': 'All',
   'filters.favorites': 'Favorites',
@@ -227,6 +231,8 @@ const en: Messages = {
 };
 
 const es: Messages = {
+  'brand.name': 'ownbrief',
+  'brand.tagline': 'tu briefing de noticias',
   'filters.unread': 'No leídos',
   'filters.all': 'Todos',
   'filters.favorites': 'Favoritos',

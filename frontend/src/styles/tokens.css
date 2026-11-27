@@ -1,7 +1,8 @@
 :root {
   color-scheme: light;
 
-  --color-brand: #007aff;
+  --color-brand: #4f46e5;
+  --color-brand-lime: #c6f24e;
   --color-brand-purple: #5856d6;
   --color-brand-green: #34c759;
   --color-surface: #ffffff;
@@ -73,7 +74,8 @@
 .dark {
   color-scheme: dark;
 
-  --color-brand: #0a84ff;
+  --color-brand: #6366f1;
+  --color-brand-lime: #c6f24e;
   --color-surface: #1c1c1e;
   --color-surface-sidebar: #161618;
   --color-surface-raised: #1f1f22;

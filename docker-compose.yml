@@ -1,4 +1,4 @@
-name: rss-news-aggregator
+name: ownbrief
 
 services:
   db:

@@ -5,6 +5,7 @@ import type { Folder } from '../../api/types';
 import { useI18n } from '../../i18n';
 import { feedMonogram } from '../../lib/monogram';
 import { FILTERS } from '../../lib/query';
+import { Brand } from '../ui/Brand';
 import { CountBadge } from '../ui/CountBadge';
 import { Monogram } from '../ui/Monogram';
 import {
@@ -216,6 +217,7 @@ export function Sidebar({
 
   return (
     <nav className={styles.sidebar} aria-label={t('sidebar.filters')}>
+      <Brand />
       <div className={styles.scroll}>
         <section className={styles.group} aria-label={t('sidebar.filters')}>
           <h2 className={styles.groupTitle}>{t('sidebar.filters')}</h2>

@@ -11,7 +11,7 @@ class Settings(BaseSettings):
     database_url: str
     cors_origins: str
 
-    project_name: str = "RSS News Aggregator"
+    project_name: str = "Ownbrief"
     version: str = "0.1.0"
     api_v1_prefix: str = "/api/v1"
     feed_fetch_timeout: float = 10.0
