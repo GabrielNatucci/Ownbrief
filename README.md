@@ -232,11 +232,6 @@ Códigos usados: `400` documento que não é RSS/Atom, `404` recurso inexistente
   troca manual no header) e tem tema claro/escuro persistido; o conteúdo dos artigos nunca é
   traduzido.
 
-## Documentação adicional
-
-- [`docs/frontend.md`](docs/frontend.md) — plano de implementação do frontend: stack,
-  rotas, componentes, estados, tokens e fases com critério de aceite.
-
 ## Vídeo demonstrativo
 
 <!-- Substituir pelo link do vídeo antes da entrega -->

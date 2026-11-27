@@ -9,7 +9,6 @@ htmlcov/
 .DS_Store
 
 # Local-only
-AGENTS.MD
 .vscode/
 
 # Frontend
