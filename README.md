@@ -39,7 +39,7 @@ apenas CRUD.
 | Marca | três barras que encurtam como um resumo; a última em lima, o "sinal" de algo novo |
 | Cores | índigo `#4F46E5` (ação e seleção) e lima `#C6F24E` (destaque pontual) |
 | Tipografia | Inter Variable na interface; wordmark minúsculo com tracking fechado |
-| Assinatura | "notícias no seu ritmo" (traduzida em EN/ES) |
+| Assinatura | "seus sites, num só lugar" (traduzida em EN/ES) |
 | Tom | direto e calmo: rótulos curtos, sem jargão |
 | Aplicação | wordmark na sidebar, favicon em `frontend/public/favicon.svg`, título e meta tags em `index.html`, cores em `styles/tokens.css` |
 

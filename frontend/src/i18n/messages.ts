@@ -4,7 +4,7 @@ export type Messages = Record<string, string>;
 
 const ptBR: Messages = {
   'brand.name': 'ownbrief',
-  'brand.tagline': 'notícias no seu ritmo',
+  'brand.tagline': 'seus sites, num só lugar',
   'filters.unread': 'Não Lidos',
   'filters.all': 'Todos',
   'filters.favorites': 'Favoritos',
@@ -123,7 +123,7 @@ const ptBR: Messages = {
 
 const en: Messages = {
   'brand.name': 'ownbrief',
-  'brand.tagline': 'news at your own pace',
+  'brand.tagline': 'your sites, all in one place',
   'filters.unread': 'Unread',
   'filters.all': 'All',
   'filters.favorites': 'Favorites',
@@ -242,7 +242,7 @@ const en: Messages = {
 
 const es: Messages = {
   'brand.name': 'ownbrief',
-  'brand.tagline': 'noticias a tu ritmo',
+  'brand.tagline': 'tus sitios, en un solo lugar',
   'filters.unread': 'No leídos',
   'filters.all': 'Todos',
   'filters.favorites': 'Favoritos',
