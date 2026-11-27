@@ -2,10 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { markAllRead, setFavorite, setRead } from '../api/articles';
 import { errorMessage } from '../api/client';
-import { syncAllFeeds } from '../api/feeds';
-import { updateFeed } from '../api/feeds';
+import { deleteFeed, syncAllFeeds, updateFeed } from '../api/feeds';
 import { createFolder, deleteFolder, renameFolder } from '../api/folders';
-import type { Article, Folder } from '../api/types';
+import type { Article, FeedWithCounts, Folder } from '../api/types';
 import { AddFeedModal } from '../components/feeds/AddFeedModal';
 import { ArticleList } from '../components/list/ArticleList';
 import { Reader } from '../components/reader/Reader';
@@ -43,6 +42,8 @@ export function ArticlesPage() {
   const [addFeedOpen, setAddFeedOpen] = useState(false);
   const [deletingFolder, setDeletingFolder] = useState<Folder | null>(null);
   const [folderBusy, setFolderBusy] = useState(false);
+  const [deletingFeed, setDeletingFeed] = useState<FeedWithCounts | null>(null);
+  const [feedBusy, setFeedBusy] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(() => {
     const isDesktop = window.matchMedia('(min-width: 1180px)').matches;
     if (!isDesktop) {
@@ -373,6 +374,7 @@ export function ArticlesPage() {
               );
             }}
             onDeleteFolder={(folder) => setDeletingFolder(folder)}
+            onDeleteFeed={(feed) => setDeletingFeed(feed)}
             onMoveFeed={(feedId, folderId) => {
               void (async () => {
                 try {
@@ -492,6 +494,37 @@ export function ArticlesPage() {
                 setMessage(errorMessage(cause));
               } finally {
                 setFolderBusy(false);
+              }
+            })();
+          }}
+        />
+      )}
+
+      {deletingFeed && (
+        <ConfirmDialog
+          title={t('feedPage.deleteTitle')}
+          description={t('feedPage.deleteBody', {
+            title: deletingFeed.title
+          })}
+          busy={feedBusy}
+          onCancel={() => setDeletingFeed(null)}
+          onConfirm={() => {
+            void (async () => {
+              setFeedBusy(true);
+              try {
+                await deleteFeed(deletingFeed.id);
+                if (view.feedId === deletingFeed.id) {
+                  updateView({ feedId: undefined, articleId: undefined });
+                } else if (selected?.feed_id === deletingFeed.id) {
+                  updateView({ articleId: undefined });
+                }
+                setDeletingFeed(null);
+                reloadCounters();
+                articles.reload();
+              } catch (cause) {
+                setMessage(errorMessage(cause));
+              } finally {
+                setFeedBusy(false);
               }
             })();
           }}

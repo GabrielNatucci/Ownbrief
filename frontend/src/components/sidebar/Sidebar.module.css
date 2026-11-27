@@ -311,6 +311,25 @@
   outline-offset: 1px;
 }
 
+/* Feed actions stay quiet until the row is hovered or focused. */
+.feedAction {
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+@media (hover: hover) {
+  .feedRow:hover .feedAction,
+  .feedRow:focus-within .feedAction {
+    opacity: 1;
+  }
+}
+
+@media (hover: none) {
+  .feedAction {
+    opacity: 1;
+  }
+}
+
 .dragging {
   opacity: 0.5;
 }

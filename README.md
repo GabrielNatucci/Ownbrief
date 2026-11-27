@@ -2,7 +2,7 @@
 
 Ownbrief (*own* + *brief*) é um agregador de notícias RSS/Atom: você cadastra feeds, o
 backend baixa e normaliza os itens, e eles ficam organizados em pastas, com estado de
-leitura e favoritos — as suas fontes, resumidas em um único briefing.
+leitura e favoritos — as suas fontes, em um só lugar.
 
 **Estado atual:** aplicação completa — backend, frontend e os dois testados, tudo
 executável por `docker compose up` (`db`, `api` e `web`).
@@ -19,6 +19,7 @@ apenas CRUD.
 - Cadastro de feeds por URL, com download e validação do XML antes de persistir
 - Ingestão automática dos itens, com desduplicação por `guid` (ou link, quando ausente)
 - Organização de feeds em pastas, com contadores de feeds e de não lidos
+- Exclusão de feed com confirmação, removendo em cascata os artigos dele
 - Sincronização de um feed ou de todos, isolada por feed: a falha de um não interrompe os demais
 - Estado de cada feed: última sincronização bem-sucedida e último erro
 - Artigos com filtros por feed, pasta, lido, favorito, busca textual e período de publicação, com paginação
@@ -38,7 +39,8 @@ apenas CRUD.
 | Marca | três barras que encurtam como um resumo; a última em lima, o "sinal" de algo novo |
 | Cores | índigo `#4F46E5` (ação e seleção) e lima `#C6F24E` (destaque pontual) |
 | Tipografia | Inter Variable na interface; wordmark minúsculo com tracking fechado |
-| Tom | direto e calmo — "seu briefing", não "sua central de notícias" |
+| Assinatura | "notícias no seu ritmo" (traduzida em EN/ES) |
+| Tom | direto e calmo: rótulos curtos, sem jargão |
 | Aplicação | wordmark na sidebar, favicon em `frontend/public/favicon.svg`, título e meta tags em `index.html`, cores em `styles/tokens.css` |
 
 ## Tecnologias

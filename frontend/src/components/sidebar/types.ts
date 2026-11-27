@@ -19,6 +19,7 @@ export interface SidebarProps {
   onDeleteFolder: (folder: Folder) => void;
   onMoveFeed: (feedId: string, folderId: string) => void;
   onRemoveFromFolder: (feed: FeedWithCounts) => void;
+  onDeleteFeed: (feed: FeedWithCounts) => void;
   onCreateFolder: (name: string) => Promise<void>;
   onRetry: () => void;
 }

@@ -56,6 +56,7 @@ export function Sidebar({
   onDeleteFolder,
   onMoveFeed,
   onRemoveFromFolder,
+  onDeleteFeed,
   onCreateFolder,
   onRetry
 }: SidebarProps) {
@@ -337,13 +338,23 @@ export function Sidebar({
                       {activeFolderId && feed.folder_id && (
                         <button
                           type="button"
-                          className={styles.rowAction}
+                          className={`${styles.rowAction} ${styles.feedAction}`}
                           aria-label={`${t('sidebar.removeFromFolder')}: ${feed.title}`}
                           onClick={() => onRemoveFromFolder(feed)}
                         >
                           <FolderMinus size={11} strokeWidth={1.75} />
                         </button>
                       )}
+
+                      <button
+                        type="button"
+                        className={`${styles.rowAction} ${styles.feedAction}`}
+                        aria-label={`${t('sidebar.deleteFeed')}: ${feed.title}`}
+                        title={t('sidebar.deleteFeed')}
+                        onClick={() => onDeleteFeed(feed)}
+                      >
+                        <Trash2 size={11} />
+                      </button>
                     </div>
                   </li>
                 );

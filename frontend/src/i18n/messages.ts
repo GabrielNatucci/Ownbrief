@@ -4,7 +4,7 @@ export type Messages = Record<string, string>;
 
 const ptBR: Messages = {
   'brand.name': 'ownbrief',
-  'brand.tagline': 'seu briefing de notícias',
+  'brand.tagline': 'notícias no seu ritmo',
   'filters.unread': 'Não Lidos',
   'filters.all': 'Todos',
   'filters.favorites': 'Favoritos',
@@ -38,6 +38,7 @@ const ptBR: Messages = {
   'sidebar.addFeed': 'Adicionar Feed',
   'sidebar.dragHint': 'Arraste para uma pasta',
   'sidebar.removeFromFolder': 'Remover da pasta',
+  'sidebar.deleteFeed': 'Excluir feed',
   'sidebar.loadingFeeds': 'Carregando feeds',
   'sidebar.feedAria': '{title}, {count} não lidos',
   'sidebar.folderAria': '{name}, {count} não lidos',
@@ -106,6 +107,10 @@ const ptBR: Messages = {
     '"{name}" será removida. Os feeds dessa pasta continuam existindo, sem pasta.',
   'folderPage.renameLabel': 'Novo nome para {name}',
 
+  'feedPage.deleteTitle': 'Excluir feed',
+  'feedPage.deleteBody':
+    '"{title}" será removido junto com todos os artigos dele. Essa ação não pode ser desfeita.',
+
   'notFound.title': 'Página não encontrada',
   'notFound.back': 'Voltar para os artigos',
 
@@ -118,7 +123,7 @@ const ptBR: Messages = {
 
 const en: Messages = {
   'brand.name': 'ownbrief',
-  'brand.tagline': 'your news briefing',
+  'brand.tagline': 'news at your own pace',
   'filters.unread': 'Unread',
   'filters.all': 'All',
   'filters.favorites': 'Favorites',
@@ -152,6 +157,7 @@ const en: Messages = {
   'sidebar.addFeed': 'Add Feed',
   'sidebar.dragHint': 'Drag to a folder',
   'sidebar.removeFromFolder': 'Remove from folder',
+  'sidebar.deleteFeed': 'Delete feed',
   'sidebar.loadingFeeds': 'Loading feeds',
   'sidebar.feedAria': '{title}, {count} unread',
   'sidebar.folderAria': '{name}, {count} unread',
@@ -220,6 +226,10 @@ const en: Messages = {
     '"{name}" will be removed. Its feeds keep existing, without a folder.',
   'folderPage.renameLabel': 'New name for {name}',
 
+  'feedPage.deleteTitle': 'Delete feed',
+  'feedPage.deleteBody':
+    '"{title}" will be removed together with all of its articles. This action cannot be undone.',
+
   'notFound.title': 'Page not found',
   'notFound.back': 'Back to articles',
 
@@ -232,7 +242,7 @@ const en: Messages = {
 
 const es: Messages = {
   'brand.name': 'ownbrief',
-  'brand.tagline': 'tu briefing de noticias',
+  'brand.tagline': 'noticias a tu ritmo',
   'filters.unread': 'No leídos',
   'filters.all': 'Todos',
   'filters.favorites': 'Favoritos',
@@ -266,6 +276,7 @@ const es: Messages = {
   'sidebar.addFeed': 'Añadir Feed',
   'sidebar.dragHint': 'Arrastra a una carpeta',
   'sidebar.removeFromFolder': 'Quitar de la carpeta',
+  'sidebar.deleteFeed': 'Eliminar feed',
   'sidebar.loadingFeeds': 'Cargando feeds',
   'sidebar.feedAria': '{title}, {count} no leídos',
   'sidebar.folderAria': '{name}, {count} no leídos',
@@ -333,6 +344,10 @@ const es: Messages = {
   'folderPage.deleteBody':
     '"{name}" será eliminada. Sus feeds siguen existiendo, sin carpeta.',
   'folderPage.renameLabel': 'Nuevo nombre para {name}',
+
+  'feedPage.deleteTitle': 'Eliminar feed',
+  'feedPage.deleteBody':
+    '"{title}" se eliminará junto con todos sus artículos. Esta acción no se puede deshacer.',
 
   'notFound.title': 'Página no encontrada',
   'notFound.back': 'Volver a los artículos',

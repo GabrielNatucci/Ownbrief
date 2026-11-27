@@ -8,6 +8,6 @@ describe('Brand', () => {
     render(<Brand />);
 
     expect(screen.getByText('ownbrief')).toBeInTheDocument();
-    expect(screen.getByText('seu briefing de notícias')).toBeInTheDocument();
+    expect(screen.getByText('notícias no seu ritmo')).toBeInTheDocument();
   });
 });

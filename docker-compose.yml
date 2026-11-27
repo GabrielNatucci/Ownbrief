@@ -26,6 +26,9 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    # Lets the API reach a feed served by the Playwright test on Linux runners.
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
     healthcheck:
       test:
         [
