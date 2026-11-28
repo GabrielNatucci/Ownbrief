@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-label="Ownbrief: seus sites, num só lugar">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B0B12"/>
+      <stop offset="1" stop-color="#121020"/>
+    </linearGradient>
+    <radialGradient id="indigo" cx="0.12" cy="0.18" r="0.85">
+      <stop offset="0" stop-color="#4F46E5" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#4F46E5" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lime" cx="0.92" cy="0.9" r="0.55">
+      <stop offset="0" stop-color="#C6F24E" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#C6F24E" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.97"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.78"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1280" height="360" fill="url(#bg)"/>
+  <rect width="1280" height="360" fill="url(#indigo)"/>
+  <rect width="1280" height="360" fill="url(#lime)"/>
+
+  <g stroke="#FFFFFF" stroke-opacity="0.035">
+    <path d="M0 40H1280M0 80H1280M0 120H1280M0 160H1280M0 200H1280M0 240H1280M0 280H1280M0 320H1280"/>
+    <path d="M40 0V360M80 0V360M120 0V360M160 0V360M200 0V360M240 0V360M280 0V360M320 0V360"/>
+  </g>
+
+  <g transform="translate(96 120)">
+    <rect width="120" height="120" rx="30" fill="#4F46E5"/>
+    <rect x="0.75" y="0.75" width="118.5" height="118.5" rx="29.25" fill="none" stroke="#FFFFFF" stroke-opacity="0.14"/>
+    <g fill="url(#bar)">
+      <rect x="30" y="30" width="60" height="12.75" rx="6.375"/>
+      <rect x="30" y="53.4" width="41.25" height="12.75" rx="6.375"/>
+    </g>
+    <rect x="30" y="76.8" width="22.5" height="12.75" rx="6.375" fill="#C6F24E"/>
+  </g>
+
+  <text x="256" y="188" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="94" font-weight="700" letter-spacing="-4.5" fill="#F7F7FA">ownbrief</text>
+  <text x="260" y="234" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="27" font-weight="400" letter-spacing="0.2" fill="#A7A5BC">seus sites, num só lugar</text>
+
+  <g transform="translate(1000 96)" fill="none">
+    <rect x="0" y="0" width="184" height="168" rx="22" fill="#FFFFFF" fill-opacity="0.05" stroke="#FFFFFF" stroke-opacity="0.14"/>
+    <rect x="24" y="34" width="120" height="9" rx="4.5" fill="#FFFFFF" fill-opacity="0.16"/>
+    <rect x="24" y="58" width="136" height="9" rx="4.5" fill="#FFFFFF" fill-opacity="0.11"/>
+    <rect x="24" y="82" width="92" height="9" rx="4.5" fill="#FFFFFF" fill-opacity="0.08"/>
+    <rect x="24" y="112" width="34" height="9" rx="4.5" fill="#C6F24E" fill-opacity="0.9"/>
+    <circle cx="150" cy="116.5" r="4.5" fill="#C6F24E"/>
+  </g>
+
+  <text x="1184" y="322" text-anchor="end" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" letter-spacing="2.6" fill="#FFFFFF" fill-opacity="0.34">C216 · SISTEMAS DISTRIBUÍDOS · 2026.2</text>
+</svg>
