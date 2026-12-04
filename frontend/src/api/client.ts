@@ -1,6 +1,6 @@
 import type { ApiErrorBody, FieldError } from './types';
 
-const BASE_URL = (
+export const API_BASE_URL = (
   import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
 ).replace(/\/$/, '');
 
@@ -54,7 +54,7 @@ async function parseError(response: Response): Promise<ApiError> {
 }
 
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${BASE_URL}${API_PREFIX}${path}`, {
+  const response = await fetch(`${API_BASE_URL}${API_PREFIX}${path}`, {
     ...init,
     headers: {
       'Content-Type': 'application/json',

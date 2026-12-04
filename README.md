@@ -52,19 +52,19 @@ A interface fala português, inglês e espanhol, com tema claro e escuro persist
 | Frontend          | React 18, TypeScript, Vite, React Router, CSS Modules, Vitest, Testing Library, Playwright      |
 | Infra e qualidade | Docker Compose, nginx, GitHub Actions, Ruff, Biome                                              |
 
-## Arquitetura
+## Arquitetura no Umbrel
 
 ```mermaid
 flowchart LR
     B["Navegador"]
     subgraph compose["docker compose"]
-        W["web<br/>nginx :3000"]
+        W["web<br/>nginx :3080"]
         A["api<br/>FastAPI :8000"]
         D[("db<br/>PostgreSQL 16")]
     end
     F["Feeds RSS/Atom"]
 
-    B -->|"HTTP :3000"| W
+    B -->|"HTTP :3080"| W
     W -->|"HTTP :8000/api/v1"| A
     A -->|"SQLAlchemy"| D
     A -->|"httpx + feedparser"| F
@@ -93,6 +93,7 @@ endpoint não abre query, o repository não faz commit e o service controla a tr
 │   └── e2e/                    # Playwright
 ├── scripts/seed-e2e.sql
 ├── docs/                       # banner e capturas de tela
+├── compose.umbrel.yaml         # produção no Umbrel com Dockge
 ├── docker-compose.yml
 ├── Makefile
 └── .env.example
@@ -112,6 +113,9 @@ Dentro do Compose, a API recebe `DATABASE_URL` com host `db`; localmente, use `l
 Nenhum segredo real é versionado.
 
 ## Como executar
+
+Para produção no Umbrel, siga o [guia de implantação com Dockge](docs/umbrel.md).
+Os comandos abaixo usam a configuração de desenvolvimento.
 
 ```bash
 make env     # cria .env
@@ -177,7 +181,7 @@ make fmt
 | Suíte    | Ferramentas              | Números                     |
 | -------- | ------------------------ | --------------------------- |
 | Backend  | Pytest e pytest-cov      | 60 testes, 96% de cobertura |
-| Frontend | Vitest e Testing Library | 53 testes                   |
+| Frontend | Vitest e Testing Library | 55 testes                   |
 | E2E      | Playwright               | 53 cenários                 |
 
 O backend roda offline, com SQLite em memória por teste. O E2E usa a stack real do Compose

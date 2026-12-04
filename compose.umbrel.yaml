@@ -1,0 +1,82 @@
+name: ownbrief-umbrel
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ownbrief
+      POSTGRES_DB: ownbrief
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets:
+      - source: postgres_password
+        mode: 0400
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - database
+    healthcheck:
+      # TCP evita sinalizar prontidão enquanto o servidor temporário roda via socket.
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  api:
+    build:
+      context: ./backend
+    command: ['sh', '/app/entrypoint.umbrel.sh']
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ownbrief
+      POSTGRES_DB: ownbrief
+      CORS_ORIGINS: ''
+    secrets:
+      - source: postgres_password
+        mode: 0400
+    networks:
+      - app
+      - database
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'python', '-c', "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: ''
+        NGINX_CONFIG: nginx.umbrel.conf
+    restart: unless-stopped
+    ports:
+      - "${OWNBRIEF_BIND_IP:-0.0.0.0}:${OWNBRIEF_PORT:-3080}:80"
+    networks:
+      - app
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1/health']
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+networks:
+  app:
+  database:
+    internal: true
+
+volumes:
+  pgdata:
+
+secrets:
+  postgres_password:
+    # O Compose copia o segredo para os containers. O daemon do Umbrel não precisa
+    # enxergar o caminho do arquivo .env, lido pelo cliente dentro do Dockge.
+    environment: OWNBRIEF_DB_PASSWORD
