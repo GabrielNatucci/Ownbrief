@@ -1,0 +1,97 @@
+name: Publicar imagens para Umbrel
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions: {}
+
+jobs:
+  publish:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Identificar a versão e as imagens
+        id: release
+        shell: bash
+        run: |
+          if [[ ! "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo 'Use uma tag Git de versão estável no formato vMAJOR.MINOR.PATCH.' >&2
+            exit 1
+          fi
+          revision=$(git rev-parse HEAD)
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          # Cada tentativa tem uma tag própria, inclusive após uma publicação parcial.
+          tag="sha-${revision}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          {
+            printf 'version=%s\nrevision=%s\ntag=%s\n' "${GITHUB_REF_NAME#v}" "$revision" "$tag"
+            printf 'backend=%s-backend\nfrontend=%s-frontend\n' "$image" "$image"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publicar API
+        id: backend
+        uses: docker/build-push-action@10e90e3645eae34e430307530a720f50c2d3318 # v6
+        with:
+          context: ./backend
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.release.outputs.backend }}:${{ steps.release.outputs.tag }}
+          build-args: |
+            PYTHON_IMAGE=python:3.12-slim@sha256:4a68d3169325c47e1bafbb86425220f03fbdff6f079a419e8d39407183288217
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ steps.release.outputs.revision }}
+            org.opencontainers.image.version=${{ steps.release.outputs.version }}
+
+      - name: Publicar interface
+        id: frontend
+        uses: docker/build-push-action@10e90e3645eae34e430307530a720f50c2d3318 # v6
+        with:
+          context: ./frontend
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.release.outputs.frontend }}:${{ steps.release.outputs.tag }}
+          build-args: |
+            NODE_IMAGE=node:22-alpine@sha256:6a0bf90f61533d4e81c50cde9fef48e29ee57f96ad8c8fe55b1d2dbeb234cb5f
+            NGINX_IMAGE=nginx:stable-alpine@sha256:0616b208d25086f7a903e993626c56193787307fec4423bf7d3ce77194d2b1c5
+            VITE_API_URL=
+            NGINX_CONFIG=nginx.umbrel.conf
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ steps.release.outputs.revision }}
+            org.opencontainers.image.version=${{ steps.release.outputs.version }}
+
+      - name: Registrar os digests da versão
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+          REVISION: ${{ steps.release.outputs.revision }}
+          BACKEND: ${{ steps.release.outputs.backend }}@${{ steps.backend.outputs.digest }}
+          FRONTEND: ${{ steps.release.outputs.frontend }}@${{ steps.frontend.outputs.digest }}
+        run: |
+          jq -n --arg version "$VERSION" --arg revision "$REVISION" \
+            --arg backend "$BACKEND" --arg frontend "$FRONTEND" \
+            '{version: $version, revision: $revision, backend: $backend, frontend: $frontend}' \
+            > "$RUNNER_TEMP/ownbrief-release.json"
+          cat "$RUNNER_TEMP/ownbrief-release.json"
+          {
+            echo '### Imagens para o Umbrel (linux/amd64)'
+            echo '```json'
+            cat "$RUNNER_TEMP/ownbrief-release.json"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

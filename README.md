@@ -114,6 +114,9 @@ Nenhum segredo real é versionado.
 
 ## Como executar
 
+Para instalar pela loja comunitária nativa do umbrelOS 2.0.1, veja o
+[processo de publicação das imagens](docs/umbrel-store.md).
+
 Para produção no Umbrel, siga o [guia de implantação com Dockge](docs/umbrel.md).
 Os comandos abaixo usam a configuração de desenvolvimento.
 
