@@ -46,7 +46,7 @@ jobs:
 
       - name: Publicar API
         id: backend
-        uses: docker/build-push-action@10e90e3645eae34e430307530a720f50c2d3318 # v6
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
           context: ./backend
           platforms: linux/amd64
@@ -61,7 +61,7 @@ jobs:
 
       - name: Publicar interface
         id: frontend
-        uses: docker/build-push-action@10e90e3645eae34e430307530a720f50c2d3318 # v6
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
           context: ./frontend
           platforms: linux/amd64
