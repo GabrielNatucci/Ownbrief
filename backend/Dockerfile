@@ -13,6 +13,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
+# Provides IANA timezone data for Python's zoneinfo on slim images.
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends tzdata \
+    && rm -rf /var/lib/apt/lists/*
+
 # Cache mounts keep the downloaded wheels around, so a retried build resumes
 # instead of re-downloading everything when PyPI is slow.
 RUN --mount=type=cache,target=/root/.cache/pip \

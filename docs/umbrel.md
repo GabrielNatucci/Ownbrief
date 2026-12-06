@@ -81,6 +81,13 @@ precisam de acesso aos registros de imagens e pacotes, e a API precisa de saída
 
 ## Verificar
 
+Depois de iniciar a API, use `docker compose logs --tail=100 api` para conferir
+`Daily feed sync enabled at 06:00 America/Sao_Paulo`. Quando houver feeds processados,
+o log `Scheduled feed sync` mostra os totais de sucessos, falhas e artigos novos.
+Para mudar ou desativar o agendamento no Dockge, defina `FEED_SYNC_TIME`,
+`FEED_SYNC_TIMEZONE` ou `FEED_SYNC_ENABLED=false` no `.env` da stack e recrie a API
+com `docker compose up -d --wait api`.
+
 Com a stack ativa, rode estes comandos de outra máquina na rede. O primeiro deve retornar
 HTML, o segundo deve incluir `"status":"ok"` e `"database":"ok"`, e o terceiro deve retornar
 os contadores em JSON mesmo com o banco vazio.
@@ -126,3 +133,5 @@ Envie um pacote novo pelo mesmo procedimento. Substitua `backend/`, `frontend/` 
 que a substituição também retire arquivos de código removidos na nova versão. Preserve
 `.env` e o volume. No terminal do Dockge, execute `docker compose up -d --build --wait`
 para reconstruir as imagens. Repita as verificações HTTP e confirme os dados na interface.
+Se a implantação usar várias instâncias da API, deixe uma instância concluir a migração
+antes de subir as demais.

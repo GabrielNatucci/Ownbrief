@@ -112,6 +112,30 @@ Todas as variáveis estão em [`.env.example`](.env.example); `make env` copia o
 Dentro do Compose, a API recebe `DATABASE_URL` com host `db`; localmente, use `localhost`.
 Nenhum segredo real é versionado.
 
+### Atualização diária dos feeds
+
+O backend atualiza a coleção compartilhada de feeds todos os dias a partir das **06:00
+em `America/Sao_Paulo`**, mesmo sem a interface aberta. Usa o mesmo download, parser
+e armazenamento da atualização manual.
+
+| Variável | Padrão | Função |
+| --- | --- | --- |
+| `FEED_SYNC_ENABLED` | `true` | Use `false` para desativar o agendamento. |
+| `FEED_SYNC_TIME` | `06:00` | Hora local no formato de 24 horas `HH:MM`. |
+| `FEED_SYNC_TIMEZONE` | `America/Sao_Paulo` | Nome de fuso da base IANA, como `UTC`. |
+
+O backend verifica o horário na inicialização e a cada 30 segundos após a última
+verificação. Se voltar depois do horário, processa os feeds pendentes do dia local.
+Se voltar antes do horário, aguarda a janela do dia. Dias anteriores ficam sem
+reprocessamento. Uma tentativa manual ou automática concluída desde o horário
+programado já conta para o dia, inclusive quando o feed retorna um erro de download
+ou de formato. É possível tentar novamente pelo botão de atualização manual.
+
+Instâncias ligadas ao mesmo banco devem usar o mesmo horário e fuso. O PostgreSQL
+coordena a atualização por feed. Se o processo parar antes de confirmar a transação,
+o feed fica pendente e o download pode ser repetido. Em execução fora da imagem Docker,
+o Python precisa da base de fusos IANA disponível via `zoneinfo`.
+
 ## Como executar
 
 Para instalar pela loja comunitária nativa do umbrelOS 2.0.1, veja o
@@ -183,12 +207,21 @@ make fmt
 
 | Suíte    | Ferramentas              | Números                     |
 | -------- | ------------------------ | --------------------------- |
-| Backend  | Pytest e pytest-cov      | 60 testes, 96% de cobertura |
+| Backend  | Pytest e pytest-cov      | SQLite e integração com PostgreSQL |
 | Frontend | Vitest e Testing Library | 55 testes                   |
 | E2E      | Playwright               | 53 cenários                 |
 
-O backend roda offline, com SQLite em memória por teste. O E2E usa a stack real do Compose
-com os dados de `scripts/seed-e2e.sql`
+A suíte padrão do backend roda offline, com SQLite em memória por teste. Para incluir
+os testes de concorrência e transações do agendamento, aponte `TEST_POSTGRES_URL` para
+um banco PostgreSQL descartável com permissão de criar esquemas. Os testes criam e
+removem seus próprios esquemas.
+
+```bash
+cd backend
+TEST_POSTGRES_URL=postgresql+psycopg://usuario:senha@localhost/ownbrief_test poetry run pytest
+```
+
+O E2E usa a stack real do Compose com os dados de `scripts/seed-e2e.sql`.
 
 ## Integração contínua
 

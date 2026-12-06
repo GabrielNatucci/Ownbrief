@@ -1,3 +1,7 @@
+import asyncio
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from threading import Event
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, status
@@ -8,9 +12,25 @@ from sqlalchemy.orm import Session
 
 from app.api.v1.router import api_router
 from app.core.config import settings
-from app.core.database import get_db
+from app.core.database import SessionLocal, get_db
 from app.core.errors import register_error_handlers
 from app.schemas.health import HealthRead
+from app.services.feed_scheduler import run_scheduler
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    if not settings.feed_sync_enabled:
+        yield
+        return
+
+    stop = Event()
+    worker = asyncio.create_task(asyncio.to_thread(run_scheduler, settings, SessionLocal, stop))
+    try:
+        yield
+    finally:
+        stop.set()
+        await worker
 
 
 def create_app() -> FastAPI:
@@ -19,6 +39,7 @@ def create_app() -> FastAPI:
         version=settings.version,
         docs_url="/docs",
         openapi_url="/openapi.json",
+        lifespan=lifespan,
     )
 
     app.add_middleware(

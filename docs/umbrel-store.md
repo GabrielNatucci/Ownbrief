@@ -23,6 +23,12 @@ para o Umbrel Intel. Os manifestos ficam no repositório local separado
    arquivo local chamado `ownbrief-release.json`. Siga o README do repositório da
    loja para validar os digests, preparar os manifestos e instalar no Umbrel.
 
+Antes de atualizar uma instalação existente, faça um backup do PostgreSQL e preserve
+o diretório de dados do app. A API aplica a migração do agendamento na inicialização
+e usa o padrão diário de **06:00 em `America/Sao_Paulo`**. Para personalizar o horário,
+o fuso ou a ativação, inclua as variáveis `FEED_SYNC_*` do [README](../README.md) no
+bloco `environment` da API no manifesto da loja.
+
 O workflow usa o runner padrão gratuito para repositórios públicos. Os digests
 ficam no resumo da execução e nos logs, sem armazenamento de artefatos do Actions.
 O GHCR permite acesso anônimo a pacotes públicos.

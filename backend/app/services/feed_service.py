@@ -1,4 +1,7 @@
+import logging
+from collections.abc import Callable
 from datetime import UTC, datetime
+from threading import Event
 from typing import Annotated
 from uuid import UUID
 
@@ -27,6 +30,11 @@ from app.services.rss_service import (
 )
 
 MAX_ERROR_LENGTH = 500
+logger = logging.getLogger(__name__)
+
+
+def utc_now() -> datetime:
+    return datetime.now(UTC)
 
 
 class FeedService:
@@ -35,10 +43,13 @@ class FeedService:
         repository: FeedRepository,
         folders: FolderRepository,
         session: Session,
+        *,
+        clock: Callable[[], datetime] = utc_now,
     ) -> None:
         self.repository = repository
         self.folders = folders
         self.session = session
+        self.clock = clock
 
     def list_feeds(
         self,
@@ -78,7 +89,7 @@ class FeedService:
                 folder_id=data.folder_id,
             )
             ingest_articles(self.session, feed.id, parsed.articles)
-            self.repository.mark_synced(feed, datetime.now(UTC))
+            self.repository.mark_synced(feed, self.clock())
             self.session.commit()
         except IntegrityError as exc:
             self.session.rollback()
@@ -104,22 +115,42 @@ class FeedService:
         self.session.commit()
 
     def sync_feed(self, feed_id: UUID) -> FeedSyncRead:
-        feed = self._get_or_404(feed_id)
-        return self._sync(feed)
+        started_at = self.clock()
+        self._get_or_404(feed_id)
+        return self._sync_candidate(feed_id, started_at) or FeedSyncRead(
+            synced=0, failed=0, new_articles=0
+        )
 
-    def sync_all(self) -> FeedSyncAllRead:
+    def sync_all(
+        self, *, due_since: datetime | None = None, stop: Event | None = None
+    ) -> FeedSyncAllRead:
         """Sync every feed independently: one failure never aborts the batch."""
+        cutoff = due_since or self.clock()
         synced = failed = new_articles = 0
 
-        for feed in self.repository.list_all():
-            result = self._sync(feed)
-            if result.failed:
+        for feed_id in self.repository.list_sync_candidates(cutoff):
+            if stop is not None and stop.is_set():
+                break
+            try:
+                result = self._sync_candidate(feed_id, cutoff)
+            except Exception:
+                self.session.rollback()
+                logger.exception("Feed sync rolled back for feed %s", feed_id)
                 failed += 1
-            else:
-                synced += 1
+                continue
+            if result is not None:
+                synced += result.synced
+                failed += result.failed
                 new_articles += result.new_articles
 
         return FeedSyncAllRead(synced=synced, failed=failed, new_articles=new_articles)
+
+    def _sync_candidate(self, feed_id: UUID, cutoff: datetime) -> FeedSyncRead | None:
+        feed = self.repository.lock_for_sync(feed_id, cutoff)
+        if feed is None:
+            self.session.rollback()
+            return None
+        return self._sync(feed)
 
     def _sync(self, feed: Feed) -> FeedSyncRead:
         """A failure is persisted as feed state, not raised."""
@@ -127,12 +158,12 @@ class FeedService:
             parsed = fetch_and_parse(feed.url)
         except (FeedFetchError, InvalidFeedError) as exc:
             message = str(exc)[:MAX_ERROR_LENGTH]
-            self.repository.mark_failed(feed, message)
+            self.repository.mark_failed(feed, message, self.clock())
             self.session.commit()
             return FeedSyncRead(synced=0, failed=1, new_articles=0, error=message)
 
         new_articles = ingest_articles(self.session, feed.id, parsed.articles)
-        self.repository.mark_synced(feed, datetime.now(UTC))
+        self.repository.mark_synced(feed, self.clock())
         self.session.commit()
         return FeedSyncRead(synced=1, failed=0, new_articles=new_articles)
 

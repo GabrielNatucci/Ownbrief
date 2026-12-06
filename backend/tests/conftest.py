@@ -5,6 +5,7 @@ import os
 # Must happen before importing the app: settings validate these on import.
 os.environ["DATABASE_URL"] = "postgresql+psycopg://rss:rss@localhost:5432/rss_test"
 os.environ["CORS_ORIGINS"] = "http://localhost:5173"
+os.environ["FEED_SYNC_ENABLED"] = "false"
 
 from collections.abc import Generator  # noqa: E402
 from pathlib import Path  # noqa: E402

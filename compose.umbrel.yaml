@@ -31,6 +31,9 @@ services:
       POSTGRES_USER: ownbrief
       POSTGRES_DB: ownbrief
       CORS_ORIGINS: ''
+      FEED_SYNC_ENABLED: "${FEED_SYNC_ENABLED:-true}"
+      FEED_SYNC_TIME: "${FEED_SYNC_TIME:-06:00}"
+      FEED_SYNC_TIMEZONE: "${FEED_SYNC_TIMEZONE:-America/Sao_Paulo}"
     secrets:
       - source: postgres_password
         mode: 0400
