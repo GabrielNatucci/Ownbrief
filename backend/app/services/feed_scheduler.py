@@ -1,6 +1,6 @@
 import logging
 from collections.abc import Callable
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from threading import Event
 from zoneinfo import ZoneInfo
 
@@ -29,8 +29,21 @@ def run_due_sync(
     now = clock()
     zone = ZoneInfo(config.feed_sync_timezone)
     local_day = now.astimezone(zone).date()
-    cutoff = datetime.combine(local_day, config.feed_sync_local_time, zone).astimezone(UTC)
-    if now < cutoff:
+    # A skipped wall time can resolve to the following local day after a clock change.
+    cutoffs = (
+        datetime.combine(scheduled_day, local_time, zone).astimezone(UTC)
+        for scheduled_day in (local_day, local_day - timedelta(days=1))
+        for local_time in config.feed_sync_local_times
+    )
+    cutoff = max(
+        (
+            instant
+            for instant in cutoffs
+            if instant <= now and instant.astimezone(zone).date() == local_day
+        ),
+        default=None,
+    )
+    if cutoff is None:
         return None
 
     with sessions() as db:

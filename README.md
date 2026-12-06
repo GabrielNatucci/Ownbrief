@@ -114,27 +114,38 @@ Nenhum segredo real é versionado.
 
 ### Atualização diária dos feeds
 
-O backend atualiza a coleção compartilhada de feeds todos os dias a partir das **06:00
+O backend atualiza a coleção compartilhada de feeds todos os dias às **06:00 e às 18:00
 em `America/Sao_Paulo`**, mesmo sem a interface aberta. Usa o mesmo download, parser
 e armazenamento da atualização manual.
 
 | Variável | Padrão | Função |
 | --- | --- | --- |
 | `FEED_SYNC_ENABLED` | `true` | Use `false` para desativar o agendamento. |
-| `FEED_SYNC_TIME` | `06:00` | Hora local no formato de 24 horas `HH:MM`. |
+| `FEED_SYNC_TIME` | `06:00,18:00` | Um ou mais horários locais em `HH:MM` (24 horas), separados por vírgula. |
 | `FEED_SYNC_TIMEZONE` | `America/Sao_Paulo` | Nome de fuso da base IANA, como `UTC`. |
 
-O backend verifica o horário na inicialização e a cada 30 segundos após a última
-verificação. Se voltar depois do horário, processa os feeds pendentes do dia local.
-Se voltar antes do horário, aguarda a janela do dia. Dias anteriores ficam sem
-reprocessamento. Uma tentativa manual ou automática concluída desde o horário
-programado já conta para o dia, inclusive quando o feed retorna um erro de download
-ou de formato. É possível tentar novamente pelo botão de atualização manual.
+Em instalações com `FEED_SYNC_TIME=06:00` no `.env`, esse valor continua agendando
+uma atualização por dia. Para adotar os dois horários, use `FEED_SYNC_TIME=06:00,18:00`
+ou remova a variável para usar o padrão. Reinicie a API após editar a configuração.
 
-Instâncias ligadas ao mesmo banco devem usar o mesmo horário e fuso. O PostgreSQL
-coordena a atualização por feed. Se o processo parar antes de confirmar a transação,
-o feed fica pendente e o download pode ser repetido. Em execução fora da imagem Docker,
-o Python precisa da base de fusos IANA disponível via `zoneinfo`.
+O backend verifica o agendamento ao iniciar e 30 segundos após cada verificação.
+Ao retomar, considera apenas o último horário vencido do dia local. Por exemplo,
+se voltar às 19:00 após perder os dois horários, processa os feeds pendentes uma vez,
+com referência às 18:00. Antes do primeiro horário efetivo do dia, aguarda esse horário.
+Horários vencidos expiram à meia-noite local do dia em que efetivamente caem.
+
+Uma tentativa manual ou automática confirmada a partir do último horário vencido
+conta para esse horário, inclusive em caso de erro de download ou de formato. Esses
+feeds voltam a ficar elegíveis no próximo horário e podem ser atualizados manualmente
+a qualquer momento. Se o processo parar antes de confirmar a transação, o feed fica
+pendente e o agendador pode tentar novamente na próxima verificação.
+
+Instâncias ligadas ao mesmo banco devem usar os mesmos horários e fuso. O PostgreSQL
+coordena o bloqueio por feed. Em fusos com horário de verão, um horário repetido é
+considerado na primeira ocorrência, e um horário pulado é deslocado pela duração
+do avanço do relógio. Se o deslocamento cruzar a meia-noite, o horário passa a contar
+para o dia seguinte. Fora da imagem Docker, o Python precisa da base de fusos IANA
+disponível via `zoneinfo`.
 
 ## Como executar
 
