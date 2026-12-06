@@ -85,3 +85,11 @@
   color: var(--color-on-accent);
   opacity: 0.75;
 }
+
+@media (max-width: 819px) {
+  .trigger,
+  .item {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

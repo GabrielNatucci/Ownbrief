@@ -4,6 +4,16 @@ O Compose de produção está em [compose.umbrel.yaml](../compose.umbrel.yaml). 
 interface e encaminha `/api/v1` e `/health` na mesma origem. A API e o PostgreSQL usam portas
 internas do Docker. O volume nomeado `ownbrief-umbrel_pgdata` guarda os dados do PostgreSQL 16.
 
+## Atualizar para revisões de leitura
+
+Pare todas as instâncias antigas da API que escrevem no mesmo banco antes de aplicar a
+migração `0006_article_read_revision`. Depois da migração, suba apenas APIs da versão nova
+e recarregue as abas do Ownbrief. A revisão é incrementada pela API ao gravar o estado de
+leitura. Uma instância antiga consegue gravar o estado com a mesma revisão, o que impede a
+interface de ordenar as respostas com segurança. Faça essa transição com uma janela de
+manutenção. Em caso de rollback, pare todas as instâncias novas antes de voltar à versão
+anterior e recarregue as abas após a troca.
+
 ## Preparar a stack
 
 Use um Umbrel com o Dockge da App Store já instalado e acesso administrativo por SSH. Essa

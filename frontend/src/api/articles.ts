@@ -58,8 +58,15 @@ export function setFavorite(
   });
 }
 
-export function markAllRead(scope: ReadAllScope): Promise<{ updated: number }> {
-  return request<{ updated: number }>('/articles/read-all', {
+interface ReadAllResult {
+  updated: number;
+  // Older servers return only the count.
+  updated_article_ids?: UUID[];
+  updated_article_revisions?: Record<UUID, number>;
+}
+
+export function markAllRead(scope: ReadAllScope): Promise<ReadAllResult> {
+  return request<ReadAllResult>('/articles/read-all', {
     method: 'POST',
     body: JSON.stringify(scope)
   });

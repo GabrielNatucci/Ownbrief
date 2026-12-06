@@ -73,13 +73,17 @@ class ArticleService:
         return ArticleRead.model_validate(article)
 
     def mark_all_read(self, payload: MarkAllReadRequest) -> MarkAllReadResponse:
-        updated = self.repository.mark_all_read(
+        revisions = self.repository.mark_all_read(
             feed_id=payload.feed_id,
             folder_id=payload.folder_id,
             article_ids=payload.article_ids,
         )
         self.session.commit()
-        return MarkAllReadResponse(updated=updated)
+        return MarkAllReadResponse(
+            updated=len(revisions),
+            updated_article_ids=list(revisions),
+            updated_article_revisions=revisions,
+        )
 
     def _get_or_404(self, article_id: UUID) -> Article:
         article = self.repository.get(article_id)

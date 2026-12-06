@@ -8,7 +8,8 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  height: 40px;
+  min-height: 40px;
+  flex-shrink: 0;
   padding: 0 var(--space-4);
   border-bottom: 1px solid var(--color-border);
   background: var(--color-surface-raised);
@@ -29,6 +30,10 @@
 
 .feedChip {
   padding: 2px 6px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   border-radius: 4px;
   background: var(--color-active);
   color: var(--color-text-body);
@@ -36,6 +41,7 @@
 }
 
 .readingTime {
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -46,6 +52,7 @@
   align-items: center;
   gap: 4px;
   margin-left: auto;
+  flex-shrink: 0;
 }
 
 .iconButton {
@@ -62,6 +69,25 @@
   background: var(--color-hover);
 }
 
+.readButton {
+  align-items: center;
+  gap: 4px;
+  padding-inline: 7px;
+  background: var(--color-active);
+  color: var(--color-text-primary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.readButton[data-read="true"] svg {
+  color: var(--color-brand);
+}
+
+.readButton[aria-disabled="true"] {
+  opacity: 0.65;
+  cursor: progress;
+}
+
 .favorite {
   color: var(--color-warning);
 }
@@ -70,6 +96,7 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  overflow-wrap: anywhere;
   padding: var(--space-5) 55px;
 }
 
@@ -84,6 +111,7 @@
 .meta {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--space-2);
   padding-bottom: var(--space-3);
   border-bottom: 1px solid var(--color-border);
@@ -146,15 +174,82 @@
 }
 
 @media (max-width: 819px) {
+  .toolbar {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 0 4px;
+    padding: 4px 8px 6px;
+  }
+
   .back {
-    display: block;
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: var(--radius-control);
+  }
+
+  .back:hover {
+    background: var(--color-hover);
+  }
+
+  .actions {
+    grid-area: 1 / 2;
+    max-width: 100%;
+    gap: 2px;
+  }
+
+  .iconButton,
+  .copy {
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .actions > :not(.readButton),
+  .readButton svg {
+    flex-shrink: 0;
+  }
+
+  .readButton {
+    min-width: 0;
+    white-space: normal;
+    text-align: left;
+  }
+
+  .feedChip {
+    display: none;
+  }
+
+  .readingTime {
+    grid-column: 1 / -1;
+    padding: 4px 8px 0;
+    color: var(--color-control-text);
   }
 
   .scroll {
     padding: var(--space-4);
+    overscroll-behavior: contain;
   }
 
   .title {
-    font-size: 22px;
+    font-size: 24px;
+  }
+
+  .meta {
+    color: var(--color-control-text);
+  }
+
+  .small {
+    font-size: 15px;
+  }
+
+  .normal {
+    font-size: 17px;
+  }
+
+  .large {
+    font-size: 20px;
   }
 }

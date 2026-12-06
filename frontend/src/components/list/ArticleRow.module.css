@@ -122,3 +122,33 @@
 .selected .star {
   color: var(--color-on-accent);
 }
+
+@media (max-width: 819px) {
+  .rowButton {
+    gap: 6px;
+  }
+
+  .meta,
+  .excerpt,
+  .title {
+    padding-right: 48px;
+    overflow-wrap: anywhere;
+  }
+
+  .title {
+    font-size: 16px;
+  }
+
+  .excerpt {
+    font-size: 14px;
+  }
+
+  .star {
+    display: grid;
+    place-items: center;
+    top: 4px;
+    right: 8px;
+    width: 44px;
+    height: 44px;
+  }
+}

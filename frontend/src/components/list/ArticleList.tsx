@@ -14,6 +14,7 @@ interface ArticleListProps {
   title: string;
   onSelect: (articleId: string) => void;
   onToggleFavorite: (article: Article) => void;
+  pendingFavorites: ReadonlyMap<string, boolean>;
   onRetry: () => void;
 }
 
@@ -30,6 +31,7 @@ export function ArticleList({
   title,
   onSelect,
   onToggleFavorite,
+  pendingFavorites,
   onRetry
 }: ArticleListProps) {
   const { t, plural, formatRelative } = useI18n();
@@ -52,7 +54,7 @@ export function ArticleList({
         </span>
       </header>
 
-      {loading && (
+      {loading && articles.length === 0 && (
         <div aria-busy="true" aria-label={t('list.loading')}>
           {SKELETON_ROWS.map((row) => (
             <div key={row} className={styles.skeleton} />
@@ -73,7 +75,7 @@ export function ArticleList({
         <p className={styles.empty}>{t('list.empty')}</p>
       )}
 
-      {!loading && !error && articles.length > 0 && (
+      {articles.length > 0 && (
         <ul className={styles.list} aria-label={t('list.listLabel')}>
           {articles.map((article) => (
             <ArticleRow
@@ -83,6 +85,7 @@ export function ArticleList({
               selected={selectedId === article.id}
               onSelect={() => onSelect(article.id)}
               onToggleFavorite={() => onToggleFavorite(article)}
+              favoriteBusy={pendingFavorites.has(article.id)}
             />
           ))}
         </ul>
@@ -91,12 +94,14 @@ export function ArticleList({
       <footer className={styles.footer}>
         <span>
           {plural('list.syncedCount', articles.length)}
-          <span className={styles.dotSeparator} aria-hidden="true">
-            •
+          <span className={styles.keyboardHint}>
+            <span className={styles.dotSeparator} aria-hidden="true">
+              •
+            </span>
+            <kbd className={styles.kbd}>J/K</kbd> {t('list.navigate')}
           </span>
-          <kbd className={styles.kbd}>J/K</kbd> {t('list.navigate')}
         </span>
-        <span>
+        <span className={styles.keyboardHint}>
           {t('list.toggleRead')} <kbd className={styles.kbd}>M</kbd>
         </span>
       </footer>

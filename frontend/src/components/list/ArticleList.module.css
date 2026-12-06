@@ -100,3 +100,20 @@
   font-family: var(--font-mono);
   font-size: var(--text-xs);
 }
+
+@media (max-width: 819px) {
+  .title {
+    font-size: 18px;
+    overflow-wrap: anywhere;
+  }
+
+  .keyboardHint {
+    display: none;
+  }
+
+  .pill {
+    max-width: 45%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

@@ -15,3 +15,10 @@
 .toggle:hover {
   background: var(--color-hover);
 }
+
+@media (max-width: 819px) {
+  .toggle {
+    width: 44px;
+    height: 44px;
+  }
+}

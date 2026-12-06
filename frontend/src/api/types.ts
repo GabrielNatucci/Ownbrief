@@ -11,6 +11,7 @@ export interface Article {
   content: string | null;
   published_at: string;
   is_read: boolean;
+  read_revision?: number;
   is_favorite: boolean;
   created_at: string;
 }

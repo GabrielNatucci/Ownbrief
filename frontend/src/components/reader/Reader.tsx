@@ -17,7 +17,10 @@ interface ReaderProps {
   scale: TextScale;
   onCycleScale: () => void;
   onToggleFavorite: () => void;
-  onBack?: () => void;
+  favoriteBusy?: boolean;
+  onToggleRead: () => void;
+  readBusy: boolean;
+  onBack: () => void;
 }
 
 function siteName(url: string | null, fallback: string): string {
@@ -38,6 +41,9 @@ export function Reader({
   scale,
   onCycleScale,
   onToggleFavorite,
+  favoriteBusy = false,
+  onToggleRead,
+  readBusy,
   onBack
 }: ReaderProps) {
   const { t, formatDateTime } = useI18n();
@@ -50,6 +56,9 @@ export function Reader({
   );
   const minutes = readingMinutes(plainText(source));
   const site = siteName(feedSiteUrl, feedTitle);
+  const readAction = t(
+    article.is_read ? 'reader.markUnread' : 'reader.markRead'
+  );
 
   const copyLink = async () => {
     try {
@@ -64,16 +73,7 @@ export function Reader({
   return (
     <article className={styles.reader}>
       <div className={styles.toolbar}>
-        {onBack && (
-          <button
-            type="button"
-            className={styles.back}
-            aria-label={t('reader.back')}
-            onClick={onBack}
-          >
-            ‹
-          </button>
-        )}
+        <ReaderBack onBack={onBack} />
         <span className={styles.feedChip}>{feedTitle}</span>
         <span className={styles.readingTime}>
           {formatDateTime(article.published_at)} ·{' '}
@@ -81,6 +81,18 @@ export function Reader({
         </span>
 
         <div className={styles.actions}>
+          <button
+            type="button"
+            className={`${styles.iconButton} ${styles.readButton}`}
+            data-read={article.is_read}
+            aria-disabled={readBusy}
+            aria-keyshortcuts="M"
+            onClick={onToggleRead}
+          >
+            <ReadIcon read={article.is_read} />
+            <span>{readAction}</span>
+          </button>
+
           <button
             type="button"
             className={`${styles.iconButton} ${
@@ -92,6 +104,7 @@ export function Reader({
                 : t('common.addFavorite')
             }
             aria-pressed={article.is_favorite}
+            aria-disabled={favoriteBusy}
             onClick={onToggleFavorite}
           >
             <StarIcon filled={article.is_favorite} size={15} />
@@ -154,6 +167,55 @@ export function Reader({
         </footer>
       </div>
     </article>
+  );
+}
+
+export function ReaderBack({ onBack }: { onBack: () => void }) {
+  const { t } = useI18n();
+  return (
+    <button
+      type="button"
+      className={styles.back}
+      aria-label={t('reader.back')}
+      onClick={onBack}
+    >
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="m12 5-7 7 7 7M5 12h14" />
+      </svg>
+    </button>
+  );
+}
+
+function ReadIcon({ read }: { read: boolean }) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="8" cy="8" r="6" />
+      {read ? (
+        <path d="m5.5 8 1.75 1.75 3.25-3.5" />
+      ) : (
+        <circle cx="8" cy="8" r="1" fill="currentColor" />
+      )}
+    </svg>
   );
 }
 

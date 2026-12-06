@@ -17,6 +17,7 @@ class ArticleRead(BaseModel):
     content: str | None
     published_at: datetime
     is_read: bool
+    read_revision: int
     is_favorite: bool
     created_at: datetime
 
@@ -52,3 +53,5 @@ class MarkAllReadRequest(BaseModel):
 
 class MarkAllReadResponse(BaseModel):
     updated: int
+    updated_article_ids: list[UUID]
+    updated_article_revisions: dict[UUID, int]

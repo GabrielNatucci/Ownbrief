@@ -46,16 +46,27 @@ test('escape clears the selection', async ({ page }) => {
   );
 });
 
-test('m toggles the read state of the selected article', async ({ page }) => {
+test('m toggles the read state of the selected article in the all-articles filter', async ({
+  page
+}) => {
+  await page.goto('/articles?filter=all');
   const row = list(page).getByRole('listitem').first();
-  await expect(row).toHaveAttribute('data-unread', 'true');
+  await expect(row).toBeVisible();
+  const before = await row.getAttribute('data-unread');
 
   await rowButton(page).click();
   await page.keyboard.press('m');
-  await expect(row).not.toHaveAttribute('data-unread', 'true');
+  const read = page.getByRole('main', { name: 'Leitura' }).getByRole('button', {
+    name: before ? 'Marcar como não lido' : 'Marcar como lido',
+    exact: true
+  });
+  await expect(read).toBeEnabled();
+  if (before) await expect(row).not.toHaveAttribute('data-unread', 'true');
+  else await expect(row).toHaveAttribute('data-unread', 'true');
 
   await page.keyboard.press('m');
-  await expect(row).toHaveAttribute('data-unread', 'true');
+  if (before) await expect(row).toHaveAttribute('data-unread', 'true');
+  else await expect(row).not.toHaveAttribute('data-unread', 'true');
 });
 
 test('s toggles the favorite state', async ({ page }) => {

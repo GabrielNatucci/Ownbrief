@@ -5,7 +5,7 @@ export interface Resource<T> {
   data: T | null;
   loading: boolean;
   error: string | null;
-  reload: () => void;
+  reload: (options?: { background?: boolean }) => void;
   mutate: (updater: (current: T | null) => T | null) => void;
 }
 
@@ -20,47 +20,78 @@ type Loader<T> = (signature: string) => Promise<T>;
  */
 export function useResource<T>(
   load: () => Promise<T>,
-  key: string
+  key: string,
+  observe?: (data: T) => void
 ): Resource<T> {
-  const [data, setData] = useState<T | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [token, setToken] = useState(0);
+  const [result, setResult] = useState<{
+    key: string;
+    data: T | null;
+    loading: boolean;
+    error: string | null;
+  }>({ key, data: null, loading: true, error: null });
+  const [request, setRequest] = useState({ revision: 0, background: false });
+  const revision = useRef(0);
 
-  const signature = `${key}::${token}`;
+  const signature = `${key}::${request.revision}`;
   const loadRef = useRef<Loader<T>>(load);
   loadRef.current = load;
+  const observeRef = useRef(observe);
+  observeRef.current = observe;
 
-  const reload = useCallback(() => {
-    setToken((current) => current + 1);
+  const reload = useCallback((options?: { background?: boolean }) => {
+    // Invalidate the previous response immediately, even before React runs
+    // the next effect. A reload can follow a successful write.
+    revision.current += 1;
+    setRequest({
+      revision: revision.current,
+      background: options?.background === true
+    });
   }, []);
 
   const mutate = useCallback((updater: (current: T | null) => T | null) => {
-    setData((current) => updater(current));
+    setResult((current) => ({ ...current, data: updater(current.data) }));
   }, []);
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    setError(null);
+    const isCurrent = () => active && revision.current === request.revision;
+    setResult((current) => ({
+      key,
+      data: current.key === key ? current.data : null,
+      loading: !request.background || current.key !== key || current.loading,
+      error: null
+    }));
 
     loadRef
       .current(signature)
-      .then((result) => {
-        if (!active) return;
-        setData(result);
-        setLoading(false);
+      .then((data) => {
+        // Superseded queries cannot replace the result, but can still carry
+        // newer per-article revisions than queries that completed first.
+        observeRef.current?.(data);
+        if (!isCurrent()) return;
+        setResult({ key, data, loading: false, error: null });
       })
       .catch((cause: unknown) => {
-        if (!active) return;
-        setError(errorMessage(cause));
-        setLoading(false);
+        if (!isCurrent()) return;
+        setResult((current) => ({
+          ...current,
+          loading: false,
+          error: errorMessage(cause)
+        }));
       });
 
     return () => {
       active = false;
     };
-  }, [signature]);
+  }, [signature, key, request]);
 
-  return { data, loading, error, reload, mutate };
+  const current =
+    result.key === key ? result : { data: null, loading: true, error: null };
+  return {
+    data: current.data,
+    loading: current.loading,
+    error: current.error,
+    reload,
+    mutate
+  };
 }

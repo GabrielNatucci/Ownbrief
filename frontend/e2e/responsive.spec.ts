@@ -12,8 +12,7 @@ test('tablet: sidebar is a drawer toggled from the header', async ({
   });
 
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  const closed = await sidebar.boundingBox();
-  expect(closed?.x ?? 0).toBeLessThan(0);
+  await expect(sidebar).toBeHidden();
 
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');

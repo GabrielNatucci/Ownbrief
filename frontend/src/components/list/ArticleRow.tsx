@@ -13,6 +13,7 @@ interface ArticleRowProps {
   selected: boolean;
   onSelect: () => void;
   onToggleFavorite: () => void;
+  favoriteBusy?: boolean;
 }
 
 export function ArticleRow({
@@ -20,14 +21,15 @@ export function ArticleRow({
   feedTitle,
   selected,
   onSelect,
-  onToggleFavorite
+  onToggleFavorite,
+  favoriteBusy = false
 }: ArticleRowProps) {
   const { t, formatRelative } = useI18n();
   const rowRef = useRef<HTMLLIElement>(null);
   const monogram = feedMonogram(feedTitle);
 
   useEffect(() => {
-    if (!selected) {
+    if (!selected || window.matchMedia('(max-width: 819px)').matches) {
       return;
     }
     const reduced = window.matchMedia(
@@ -52,6 +54,7 @@ export function ArticleRow({
       <button
         type="button"
         className={styles.rowButton}
+        data-article-id={article.id}
         aria-current={selected ? 'true' : undefined}
         onClick={onSelect}
       >
@@ -82,6 +85,7 @@ export function ArticleRow({
             : t('common.addFavorite')
         }
         aria-pressed={article.is_favorite}
+        aria-disabled={favoriteBusy}
         onClick={onToggleFavorite}
       >
         <StarIcon filled={article.is_favorite} />

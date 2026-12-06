@@ -1,10 +1,9 @@
 from datetime import datetime
-from typing import Annotated, Any, cast
+from typing import Annotated
 from uuid import UUID
 
 from fastapi import Depends
 from sqlalchemy import ColumnElement, func, or_, select, update
-from sqlalchemy.engine import CursorResult
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -74,9 +73,13 @@ class ArticleRepository:
         return self.session.get(Article, article_id)
 
     def set_read(self, article: Article, is_read: bool) -> Article:
-        article.is_read = is_read
-        self.session.flush()
-        return article
+        stmt = (
+            update(Article)
+            .where(Article.id == article.id)
+            .values(is_read=is_read, read_revision=Article.read_revision + 1)
+            .returning(Article)
+        )
+        return self.session.scalars(stmt, execution_options={"populate_existing": True}).one()
 
     def set_favorite(self, article: Article, is_favorite: bool) -> Article:
         article.is_favorite = is_favorite
@@ -89,9 +92,13 @@ class ArticleRepository:
         feed_id: UUID | None = None,
         folder_id: UUID | None = None,
         article_ids: list[UUID] | None = None,
-    ) -> int:
-        """Bulk update; returns how many rows actually changed."""
-        stmt = update(Article).where(Article.is_read.is_(False)).values(is_read=True)
+    ) -> dict[UUID, int]:
+        """Return the revisions assigned to exactly the rows changed in this transaction."""
+        stmt = (
+            update(Article)
+            .where(Article.is_read.is_(False))
+            .values(is_read=True, read_revision=Article.read_revision + 1)
+        )
 
         if feed_id is not None:
             stmt = stmt.where(Article.feed_id == feed_id)
@@ -102,8 +109,8 @@ class ArticleRepository:
         if article_ids:
             stmt = stmt.where(Article.id.in_(article_ids))
 
-        result = cast("CursorResult[Any]", self.session.execute(stmt))
-        return result.rowcount or 0
+        rows = self.session.execute(stmt.returning(Article.id, Article.read_revision))
+        return {article_id: revision for article_id, revision in rows}
 
     @staticmethod
     def _conditions(

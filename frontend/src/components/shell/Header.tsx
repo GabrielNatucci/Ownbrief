@@ -18,6 +18,7 @@ export interface HeaderProps {
   markAllHint?: string;
   onMarkAllRead?: () => void;
   sidebarOpen?: boolean;
+  drawerOpen?: boolean;
   onToggleSidebar?: () => void;
   searchInputRef?: React.RefObject<HTMLInputElement>;
 }
@@ -37,10 +38,12 @@ export function Header({
   markAllHint,
   onMarkAllRead,
   sidebarOpen = false,
+  drawerOpen = false,
   onToggleSidebar,
   searchInputRef
 }: HeaderProps) {
   const { t } = useI18n();
+  const covered = drawerOpen ? { inert: '' } : {};
 
   return (
     <div className={styles.header}>
@@ -48,18 +51,21 @@ export function Header({
         <button
           type="button"
           className={styles.panelButton}
-          aria-label={
-            sidebarOpen ? t('header.panel.close') : t('header.panel.open')
-          }
           aria-expanded={sidebarOpen}
           aria-controls="app-sidebar"
           onClick={onToggleSidebar}
         >
           <PanelIcon size={16} />
+          <span className={`visually-hidden ${styles.panelLabel}`}>
+            {t(sidebarOpen ? 'header.panel.close' : 'header.panel.open')}
+          </span>
+          <span className={styles.menuLabel}>
+            {t(sidebarOpen ? 'header.list' : 'header.menu')}
+          </span>
         </button>
       </div>
 
-      <div className={styles.center}>
+      <div className={styles.center} {...covered}>
         <fieldset
           className={styles.segment}
           aria-label={t('filters.groupLabel')}
@@ -84,16 +90,18 @@ export function Header({
           className={styles.sync}
           onClick={onSync}
           disabled={syncing}
+          aria-label={t(syncing ? 'header.syncing' : 'header.sync')}
+          title={t('header.sync')}
         >
           <SyncIcon
             className={syncing ? styles.spin : styles.syncIcon}
             size={13}
           />
-          {syncing ? t('header.syncing') : t('header.sync')}
+          <span>{t(syncing ? 'header.syncing' : 'header.sync')}</span>
         </button>
       </div>
 
-      <div className={styles.right}>
+      <div className={styles.right} {...covered}>
         {!online && (
           <span className={styles.offline}>{t('header.offline')}</span>
         )}
@@ -113,22 +121,24 @@ export function Header({
 
         <span className={styles.divider} aria-hidden="true" />
 
-        {onMarkAllRead && (
-          <button
-            type="button"
-            className={styles.checkButton}
-            aria-label={t('header.markAll')}
-            title={markAllHint}
-            disabled={markAllDisabled || markAllBusy}
-            onClick={onMarkAllRead}
-          >
-            <CheckAllIcon size={15} />
-          </button>
-        )}
+        <div className={styles.controls}>
+          {onMarkAllRead && (
+            <button
+              type="button"
+              className={styles.checkButton}
+              aria-label={t('header.markAll')}
+              title={markAllHint}
+              disabled={markAllDisabled || markAllBusy}
+              onClick={onMarkAllRead}
+            >
+              <CheckAllIcon size={15} />
+            </button>
+          )}
 
-        <AnimatedThemeToggler />
+          <AnimatedThemeToggler />
 
-        <LanguageMenu />
+          <LanguageMenu />
+        </div>
       </div>
     </div>
   );

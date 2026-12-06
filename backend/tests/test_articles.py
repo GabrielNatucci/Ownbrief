@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta
+from uuid import UUID
 
 import pytest
 
@@ -171,7 +172,11 @@ def test_patch_requires_payload(client, seeded) -> None:
 def test_read_all_by_feed(client, seeded) -> None:
     response = client.post(f"{BASE}/read-all", json={"feed_id": seeded["feed_id"]})
 
-    assert response.json() == {"updated": 1}
+    assert response.json() == {
+        "updated": 1,
+        "updated_article_ids": [seeded["ids"][0]],
+        "updated_article_revisions": {seeded["ids"][0]: 1},
+    }
     assert list_payload(client, is_read="false")["total"] == 1
 
 
@@ -181,19 +186,65 @@ def test_read_all_is_idempotent(client, seeded) -> None:
     client.post(f"{BASE}/read-all", json=payload)
     second = client.post(f"{BASE}/read-all", json=payload)
 
-    assert second.json() == {"updated": 0}
+    assert second.json() == {
+        "updated": 0,
+        "updated_article_ids": [],
+        "updated_article_revisions": {},
+    }
 
 
 def test_read_all_by_folder(client, seeded) -> None:
     response = client.post(f"{BASE}/read-all", json={"folder_id": seeded["folder_id"]})
 
-    assert response.json() == {"updated": 1}
+    assert response.json() == {
+        "updated": 1,
+        "updated_article_ids": [seeded["ids"][0]],
+        "updated_article_revisions": {seeded["ids"][0]: 1},
+    }
 
 
 def test_read_all_by_ids(client, seeded) -> None:
     response = client.post(f"{BASE}/read-all", json={"article_ids": seeded["ids"]})
 
-    assert response.json() == {"updated": 2}
+    assert response.json()["updated"] == 2
+    assert set(response.json()["updated_article_ids"]) == {seeded["ids"][0], seeded["ids"][2]}
+
+
+def test_read_all_returns_exact_ids_across_pages_and_excludes_later_insert(client, session, seeded):
+    now = datetime.now(UTC)
+    extras = [
+        Article(
+            feed_id=UUID(seeded["feed_id"]),
+            title=f"Extra {index}",
+            link=f"https://a.test/extra/{index}",
+            guid=f"extra-{index}",
+            published_at=now + timedelta(minutes=index + 1),
+        )
+        for index in range(50)
+    ]
+    session.add_all(extras)
+    session.flush()
+    first_page = list_payload(client, folder_id=seeded["folder_id"], is_read=False, limit=50)
+    assert first_page["has_more"]
+    assert seeded["ids"][0] not in {row["id"] for row in first_page["items"]}
+
+    response = client.post(f"{BASE}/read-all", json={"folder_id": seeded["folder_id"]})
+    assert response.status_code == 200
+    later = Article(
+        feed_id=UUID(seeded["feed_id"]),
+        title="Inserted after batch",
+        link="https://a.test/later",
+        guid="later",
+        published_at=now,
+    )
+    session.add(later)
+    session.commit()
+
+    data = response.json()
+    assert data["updated"] == 51
+    assert set(data["updated_article_ids"]) == {seeded["ids"][0], *(str(row.id) for row in extras)}
+    remaining = list_payload(client, folder_id=seeded["folder_id"], is_read=False)
+    assert [row["id"] for row in remaining["items"]] == [str(later.id)]
 
 
 def test_read_all_without_scope_is_rejected(client, seeded) -> None:
@@ -201,3 +252,19 @@ def test_read_all_without_scope_is_rejected(client, seeded) -> None:
 
     assert response.status_code == 422
     assert response.json()["errors"][0]["message"].startswith("Value error")
+
+
+def test_read_revision_orders_bulk_and_individual_changes(client, seeded) -> None:
+    article_id = seeded["ids"][0]
+    detail = f"{BASE}/{article_id}"
+    before = client.get(detail).json()
+    bulk = client.post(f"{BASE}/read-all", json={"feed_id": seeded["feed_id"]}).json()
+    unread = client.patch(f"{detail}/read", json={"is_read": False}).json()
+
+    assert before["read_revision"] == 0
+    assert bulk["updated_article_revisions"] == {article_id: 1}
+    assert unread["read_revision"] == 2
+    assert unread["is_read"] is False
+    assert list_payload(client, feed_id=seeded["feed_id"], is_read=False)["items"][0] == unread
+    favorite = client.patch(f"{detail}/favorite", json={"is_favorite": True}).json()
+    assert favorite["read_revision"] == unread["read_revision"]
