@@ -1,4 +1,4 @@
-import { type Page, expect, test } from '@playwright/test';
+import { type Locator, type Page, expect, test } from '@playwright/test';
 import { makeArticle } from '../src/test/fixtures';
 
 const title = 'Artigo descartável';
@@ -181,6 +181,109 @@ for (const width of [320, 375, 390, 768]) {
     });
   });
 }
+
+async function pauseNextSidebarSlide(sidebar: Locator) {
+  await sidebar.evaluate((menu) => {
+    const pause = (event: Event) => {
+      if (
+        !(event instanceof TransitionEvent) ||
+        event.target !== menu ||
+        event.propertyName !== 'transform'
+      )
+        return;
+      menu.removeEventListener('transitionrun', pause);
+      const slide = menu
+        .getAnimations()
+        .find(
+          (animation) =>
+            animation instanceof CSSTransition &&
+            animation.transitionProperty === 'transform'
+        );
+      const duration = slide?.effect?.getComputedTiming().activeDuration;
+      if (!slide || !duration) return;
+      slide.pause();
+      slide.currentTime = duration / 2;
+    };
+    menu.addEventListener('transitionrun', pause);
+  });
+}
+
+test.describe('menu móvel', () => {
+  test.use({ viewport: { width: 375, height: 740 } });
+
+  test('desliza nas duas direções e transfere foco ao abrir e fechar', async ({
+    page
+  }) => {
+    await mockLibrary(page);
+    await page.goto('/articles');
+
+    const toggle = page.locator('[aria-controls="app-sidebar"]');
+    const sidebar = page.locator('#app-sidebar');
+    const list = page.locator('section[aria-label="Artigos"]');
+    await expect(sidebar).toBeHidden();
+    await expect(articleRow(page)).toBeVisible();
+
+    const expectMidSlide = async () => {
+      await expect
+        .poll(() =>
+          sidebar.evaluate((menu) => {
+            const { left, right } = menu.getBoundingClientRect();
+            return (
+              menu
+                .getAnimations()
+                .some(({ playState }) => playState === 'paused') &&
+              left < 0 &&
+              right > 0
+            );
+          })
+        )
+        .toBe(true);
+    };
+
+    await pauseNextSidebarSlide(sidebar);
+    await toggle.press('Enter');
+    await expectMidSlide();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(list).toHaveAttribute('inert', '');
+    await expect(listPane(page)).toHaveCount(0);
+    await list.evaluate((pane) => (pane as HTMLElement).focus());
+    await expect(sidebar).toBeFocused();
+    await sidebar.evaluate((menu) => {
+      for (const animation of menu.getAnimations()) animation.finish();
+    });
+    await expect.poll(async () => (await sidebar.boundingBox())?.x).toBe(0);
+
+    await pauseNextSidebarSlide(sidebar);
+    await page.keyboard.press('Escape');
+    await expectMidSlide();
+    await expect(sidebar).toBeVisible();
+    await expect(sidebar).toHaveAttribute('inert', '');
+    await expect(page.getByRole('complementary')).toHaveCount(0);
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(list).toBeFocused();
+    await sidebar.evaluate((menu) => {
+      for (const animation of menu.getAnimations()) animation.finish();
+    });
+    await expect(sidebar).toBeHidden();
+    await expect(articleRow(page)).toBeVisible();
+  });
+
+  test('abre e fecha sem transição com movimento reduzido', async ({
+    page
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await mockLibrary(page);
+    await page.goto('/articles');
+
+    const sidebar = page.locator('#app-sidebar');
+    await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    await expect(sidebar).toHaveCSS('transition-property', 'none');
+    expect((await sidebar.boundingBox())?.x).toBe(0);
+    await page.getByRole('button', { name: 'Lista', exact: true }).click();
+    expect(await sidebar.isHidden()).toBe(true);
+    await expect(listPane(page)).toBeFocused();
+  });
+});
 
 test('desktop mantém as três áreas, atalhos e filtro após salvar e recarregar', async ({
   page

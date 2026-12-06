@@ -119,21 +119,19 @@
     grid-template-rows: auto auto minmax(0, 1fr);
   }
 
-  .sidebar,
-  .list,
-  .reader {
-    overscroll-behavior: contain;
-  }
-
   .sidebar {
     position: static;
     width: auto;
-    transform: none;
     border-right: 0;
+    transition: none;
   }
 
-  .shell[data-sidebar="open"] .sidebar {
-    transform: none;
+  /* Stack the menu and the active pane so the pane is revealed on exit. */
+  .sidebar,
+  .list,
+  .reader {
+    grid-column: 1;
+    overscroll-behavior: contain;
   }
 
   .list {
@@ -141,16 +139,21 @@
   }
 
   .backdrop,
-  .shell[data-sidebar="closed"] .sidebar,
   .shell[data-view="list"] .reader,
-  .shell[data-sidebar="open"] .list,
-  .shell[data-sidebar="open"] .reader,
-  .shell[data-view="reader"][data-sidebar="closed"] .list,
+  .shell[data-view="reader"] .list,
   .shell[data-view="reader"][data-sidebar="closed"] .header {
     display: none;
   }
 
   .shell[data-sidebar="open"] .header {
     --show-list-controls: none;
+  }
+}
+
+@media (max-width: 819px) and (prefers-reduced-motion: no-preference) {
+  .sidebar {
+    --slide-duration: 240ms;
+    transition: transform var(--slide-duration) cubic-bezier(0.2, 0, 0, 1),
+      visibility 0s linear var(--slide-duration);
   }
 }

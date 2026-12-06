@@ -518,6 +518,7 @@ export function ArticlesPage() {
       <AppShell
         sidebarOpen={sidebarOpen}
         drawerOpen={drawerOpen}
+        compact={layout === 'compact'}
         articleId={view.articleId}
         onCloseSidebar={() => setNarrowSidebarOpen(false)}
         notification={
