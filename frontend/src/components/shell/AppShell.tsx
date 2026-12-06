@@ -16,6 +16,7 @@ interface AppShellProps {
   notification?: ReactNode;
   sidebarOpen?: boolean;
   drawerOpen?: boolean;
+  compact?: boolean;
   articleId?: string;
   onCloseSidebar?: () => void;
 }
@@ -28,6 +29,7 @@ export function AppShell({
   notification,
   sidebarOpen = false,
   drawerOpen = false,
+  compact = false,
   articleId,
   onCloseSidebar
 }: AppShellProps) {
@@ -38,6 +40,8 @@ export function AppShell({
   const readerRef = useRef<HTMLElement>(null);
   const previous = useRef({ articleId, sidebarOpen, drawerOpen: false });
   const covered = drawerOpen ? { inert: '' } : {};
+  const coveredPane =
+    compact && sidebarOpen ? { inert: '', 'aria-hidden': true } : covered;
   const sidebarToggle = useCallback(
     () =>
       headerRef.current?.querySelector<HTMLButtonElement>(
@@ -58,11 +62,15 @@ export function AppShell({
       sidebarToggle()?.focus({ preventScroll: true });
       return;
     }
-    if (!window.matchMedia('(max-width: 819px)').matches) return;
+    if (!compact) return;
 
     if (sidebarOpen && !last.sidebarOpen) {
       sidebarRef.current?.focus({ preventScroll: true });
-    } else if (!sidebarOpen && articleId && !last.articleId) {
+    } else if (
+      !sidebarOpen &&
+      articleId &&
+      (!last.articleId || last.sidebarOpen)
+    ) {
       readerRef.current?.focus({ preventScroll: true });
     } else if (
       !sidebarOpen &&
@@ -76,7 +84,7 @@ export function AppShell({
         : null;
       (row ?? listRef.current)?.focus({ preventScroll: true });
     }
-  }, [articleId, sidebarOpen, drawerOpen, sidebarToggle]);
+  }, [articleId, sidebarOpen, drawerOpen, compact, sidebarToggle]);
 
   const keepFocusInDrawer = (event: KeyboardEvent<HTMLDivElement>) => {
     if (
@@ -143,6 +151,7 @@ export function AppShell({
         id="app-sidebar"
         {...(sidebarOpen ? {} : { inert: '' })}
         className={styles.sidebar}
+        aria-hidden={compact && !sidebarOpen ? true : undefined}
         aria-label={t('shell.sidebar')}
         tabIndex={-1}
       >
@@ -151,7 +160,7 @@ export function AppShell({
 
       <section
         ref={listRef}
-        {...covered}
+        {...coveredPane}
         className={styles.list}
         aria-label={t('shell.list')}
         tabIndex={-1}
@@ -161,7 +170,7 @@ export function AppShell({
 
       <main
         ref={readerRef}
-        {...covered}
+        {...coveredPane}
         className={styles.reader}
         aria-label={t('shell.reader')}
         tabIndex={-1}
