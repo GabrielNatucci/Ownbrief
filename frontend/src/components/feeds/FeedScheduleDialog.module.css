@@ -1,0 +1,141 @@
+.dialog {
+  width: min(420px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 18%), 0 24px 60px rgb(0 0 0 / 10%);
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 28%);
+  backdrop-filter: blur(7px);
+}
+
+.header,
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 48px;
+  padding: 0 16px 0 20px;
+  background: var(--color-surface-raised);
+}
+
+.header h2 {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.body,
+.times,
+.weekdays {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.body {
+  padding: 16px 20px;
+}
+
+.body legend {
+  padding: 0 0 6px;
+}
+
+.times,
+.weekdays {
+  gap: 6px 12px;
+}
+
+.weekdays {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.check,
+.timeRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.check input {
+  margin: 0;
+  accent-color: var(--color-brand);
+}
+
+.field select,
+.timeRow input {
+  min-height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--color-input-border);
+  border-radius: 6px;
+  background: var(--color-input-bg);
+  color: var(--color-text-primary);
+  font: inherit;
+}
+
+.note,
+.error {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.error {
+  color: var(--color-danger);
+}
+
+.footer {
+  justify-content: flex-end;
+  border-top: 1px solid var(--color-divider);
+}
+
+.iconButton,
+.secondary,
+.save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.iconButton {
+  min-width: 32px;
+  padding: 0;
+}
+
+.iconButton:hover,
+.secondary:hover {
+  background: var(--color-hover);
+}
+
+.save {
+  background: var(--color-brand);
+  color: var(--color-on-accent);
+}
+
+.dialog button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}

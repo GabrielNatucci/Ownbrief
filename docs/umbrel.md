@@ -92,14 +92,13 @@ precisam de acesso aos registros de imagens e pacotes, e a API precisa de saída
 ## Verificar
 
 Depois de iniciar a API, use `docker compose logs --tail=100 api` para conferir
-`Daily feed sync enabled at 06:00,18:00 America/Sao_Paulo`. Quando houver feeds processados,
+`Feed sync scheduler started (America/Sao_Paulo)`. Quando houver feeds processados,
 o log `Scheduled feed sync` mostra os totais de sucessos, falhas e artigos novos.
-Para mudar ou desativar o agendamento no Dockge, defina `FEED_SYNC_TIME`,
-`FEED_SYNC_TIMEZONE` ou `FEED_SYNC_ENABLED=false` no `.env` da stack e recrie a API
-com `docker compose up -d --wait api`.
-Se o `.env` já contém `FEED_SYNC_TIME=06:00`, troque para `06:00,18:00` para habilitar
-o segundo horário. A API retoma os feeds pendentes a partir do último horário vencido
-do dia local. Veja a [política de atualização dos feeds](../README.md#atualização-diária-dos-feeds).
+Abra **Atualização automática** na barra lateral para mudar ou desativar o agendamento.
+O primeiro salvamento substitui os valores iniciais `FEED_SYNC_TIME` e
+`FEED_SYNC_ENABLED` do `.env`. Para trocar o fuso da instalação, edite
+`FEED_SYNC_TIMEZONE` no `.env` da stack e recrie a API com `docker compose up -d --wait api`.
+Veja a [política de atualização dos feeds](../README.md#atualização-automática-dos-feeds).
 
 Com a stack ativa, rode estes comandos de outra máquina na rede. O primeiro deve retornar
 HTML, o segundo deve incluir `"status":"ok"` e `"database":"ok"`, e o terceiro deve retornar

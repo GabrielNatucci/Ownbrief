@@ -1,9 +1,10 @@
 import re
-from datetime import time
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+FEED_SYNC_TIME_PATTERN = r"^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
 
 
 class Settings(BaseSettings):
@@ -29,7 +30,7 @@ class Settings(BaseSettings):
     @classmethod
     def validate_feed_sync_time(cls, value: str) -> str:
         times = [item.strip() for item in value.split(",")]
-        if any(not re.fullmatch(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]", item) for item in times):
+        if any(not re.fullmatch(FEED_SYNC_TIME_PATTERN, item) for item in times):
             raise ValueError("expected one or more HH:MM times separated by commas")
         return ",".join(sorted(set(times)))
 
@@ -41,10 +42,6 @@ class Settings(BaseSettings):
         except (ZoneInfoNotFoundError, ValueError) as exc:
             raise ValueError("expected an available IANA timezone") from exc
         return value
-
-    @property
-    def feed_sync_local_times(self) -> tuple[time, ...]:
-        return tuple(time.fromisoformat(item) for item in self.feed_sync_time.split(","))
 
     @property
     def cors_origin_list(self) -> list[str]:

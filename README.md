@@ -34,6 +34,7 @@ A interface fala português, inglês e espanhol, com tema claro e escuro persist
 **Ingestão**
 
 - Sincronização de um feed ou de todos, isolada por feed.
+- Atualização automática diária ou semanal, com vários horários por dia.
 - Desduplicação por `guid` ou link.
 - Estado por feed: último sucesso e último erro.
 
@@ -112,26 +113,34 @@ Todas as variáveis estão em [`.env.example`](.env.example); `make env` copia o
 Dentro do Compose, a API recebe `DATABASE_URL` com host `db`; localmente, use `localhost`.
 Nenhum segredo real é versionado.
 
-### Atualização diária dos feeds
+### Atualização automática dos feeds
 
-O backend atualiza a coleção compartilhada de feeds todos os dias às **06:00 e às 18:00
-em `America/Sao_Paulo`**, mesmo sem a interface aberta. Usa o mesmo download, parser
-e armazenamento da atualização manual.
+Na barra lateral, abra **Atualização automática**. Ative ou desative o agendamento,
+adicione os horários e escolha frequência diária ou semanal. Para frequência semanal,
+selecione os dias em que todos os horários devem ser executados. Use **Salvar** para
+aplicar a alteração a toda a instalação. A coleção e o agendamento são compartilhados
+entre navegadores e usuários conectados à mesma instalação. Em edições simultâneas,
+prevalece o último salvamento confirmado pelo banco.
+
+O backend executa a atualização mesmo com a interface fechada. O agendamento padrão
+é diário, às **06:00 e 18:00 em `America/Sao_Paulo`**. O primeiro salvamento grava a
+configuração no banco, onde ela permanece após reinicializações.
 
 | Variável | Padrão | Função |
 | --- | --- | --- |
-| `FEED_SYNC_ENABLED` | `true` | Use `false` para desativar o agendamento. |
-| `FEED_SYNC_TIME` | `06:00,18:00` | Um ou mais horários locais em `HH:MM` (24 horas), separados por vírgula. |
-| `FEED_SYNC_TIMEZONE` | `America/Sao_Paulo` | Nome de fuso da base IANA, como `UTC`. |
+| `FEED_SYNC_ENABLED` | `true` | Estado usado até o primeiro salvamento. |
+| `FEED_SYNC_TIME` | `06:00,18:00` | Horários iniciais em `HH:MM` (24 horas), separados por vírgula. |
+| `FEED_SYNC_TIMEZONE` | `America/Sao_Paulo` | Fuso IANA da instalação, exibido na interface e aplicado aos horários salvos. |
 
-Em instalações com `FEED_SYNC_TIME=06:00` no `.env`, esse valor continua agendando
-uma atualização por dia. Para adotar os dois horários, use `FEED_SYNC_TIME=06:00,18:00`
-ou remova a variável para usar o padrão. Reinicie a API após editar a configuração.
+Instalações com `FEED_SYNC_TIME=06:00` no `.env` mantêm esse horário até salvar uma
+configuração. Reinicie a API após mudanças no ambiente, como a troca do fuso horário.
 
-O backend verifica o agendamento ao iniciar e 30 segundos após cada verificação.
-Ao retomar, considera apenas o último horário vencido do dia local. Por exemplo,
-se voltar às 19:00 após perder os dois horários, processa os feeds pendentes uma vez,
-com referência às 18:00. Antes do primeiro horário efetivo do dia, aguarda esse horário.
+O backend lê o agendamento ao iniciar e 30 segundos após cada verificação. Alterações
+salvas passam a valer na próxima verificação. Um lote já iniciado pode terminar.
+Cada verificação considera o último horário vencido que cai no dia local atual,
+inclusive após um salvamento. Com o agendamento padrão, uma API que volta às 19:00
+processa os feeds pendentes uma vez com referência às 18:00. Antes do primeiro horário
+efetivo do dia, o agendador aguarda esse horário.
 Horários vencidos expiram à meia-noite local do dia em que efetivamente caem.
 
 Uma tentativa manual ou automática confirmada a partir do último horário vencido
@@ -140,12 +149,18 @@ feeds voltam a ficar elegíveis no próximo horário e podem ser atualizados man
 a qualquer momento. Se o processo parar antes de confirmar a transação, o feed fica
 pendente e o agendador pode tentar novamente na próxima verificação.
 
-Instâncias ligadas ao mesmo banco devem usar os mesmos horários e fuso. O PostgreSQL
-coordena o bloqueio por feed. Em fusos com horário de verão, um horário repetido é
-considerado na primeira ocorrência, e um horário pulado é deslocado pela duração
+Instâncias ligadas ao mesmo banco devem usar o mesmo fuso e os mesmos valores iniciais
+no ambiente. O PostgreSQL coordena o bloqueio por feed. Em fusos com horário de verão,
+um horário repetido é considerado na primeira ocorrência e um horário pulado é deslocado pela duração
 do avanço do relógio. Se o deslocamento cruzar a meia-noite, o horário passa a contar
 para o dia seguinte. Fora da imagem Docker, o Python precisa da base de fusos IANA
 disponível via `zoneinfo`.
+
+A API expõe `GET /api/v1/feed-schedule` para consultar e `PUT /api/v1/feed-schedule`
+para substituir a configuração. O corpo de `PUT` contém `enabled` (booleano),
+`frequency` (`daily` ou `weekly`), `times` (um ou mais horários `HH:MM`) e `weekdays`
+(segunda-feira `0` a domingo `6`, lista vazia para `daily`). A resposta inclui
+`timezone`. A API ordena e elimina repetições de horários e dias.
 
 ## Como executar
 
@@ -220,7 +235,7 @@ make fmt
 | -------- | ------------------------ | --------------------------- |
 | Backend  | Pytest e pytest-cov      | SQLite e integração com PostgreSQL |
 | Frontend | Vitest e Testing Library | 55 testes                   |
-| E2E      | Playwright               | 53 cenários                 |
+| E2E      | Playwright               | 76 cenários                 |
 
 A suíte padrão do backend roda offline, com SQLite em memória por teste. Para incluir
 os testes de concorrência e transações do agendamento, aponte `TEST_POSTGRES_URL` para

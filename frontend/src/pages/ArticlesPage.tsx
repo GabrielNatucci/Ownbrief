@@ -6,6 +6,7 @@ import { deleteFeed, syncAllFeeds, updateFeed } from '../api/feeds';
 import { createFolder, deleteFolder, renameFolder } from '../api/folders';
 import type { Article, FeedWithCounts, Folder } from '../api/types';
 import { AddFeedModal } from '../components/feeds/AddFeedModal';
+import { FeedScheduleDialog } from '../components/feeds/FeedScheduleDialog';
 import { ArticleList } from '../components/list/ArticleList';
 import { Reader, ReaderBack } from '../components/reader/Reader';
 import { AppShell } from '../components/shell/AppShell';
@@ -73,6 +74,7 @@ export function ArticlesPage() {
   const [syncing, setSyncing] = useState(false);
   const [markAllBusy, setMarkAllBusy] = useState(false);
   const [addFeedOpen, setAddFeedOpen] = useState(false);
+  const [feedScheduleOpen, setFeedScheduleOpen] = useState(false);
   const [deletingFolder, setDeletingFolder] = useState<Folder | null>(null);
   const [folderBusy, setFolderBusy] = useState(false);
   const [deletingFeed, setDeletingFeed] = useState<FeedWithCounts | null>(null);
@@ -412,13 +414,12 @@ export function ArticlesPage() {
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (feedScheduleOpen || event.defaultPrevented) return;
       const target = event.target as HTMLElement | null;
       const typing =
         target instanceof HTMLInputElement ||
         target instanceof HTMLTextAreaElement ||
         target?.isContentEditable === true;
-
-      if (event.defaultPrevented) return;
 
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
@@ -489,6 +490,7 @@ export function ArticlesPage() {
   }, [
     closeReader,
     drawerOpen,
+    feedScheduleOpen,
     layout,
     isNarrow,
     narrowSidebarOpen,
@@ -581,6 +583,7 @@ export function ArticlesPage() {
               updateView({ feedId, folderId: undefined, articleId: undefined })
             }
             onAddFeed={() => setAddFeedOpen(true)}
+            onEditFeedSchedule={() => setFeedScheduleOpen(true)}
             onRenameFolder={async (folder, name) => {
               const renamed = await renameFolder(folder.id, name);
               folders.mutate((current) =>
@@ -702,6 +705,16 @@ export function ArticlesPage() {
           )
         }
       />
+
+      {feedScheduleOpen && (
+        <FeedScheduleDialog
+          onClose={() => setFeedScheduleOpen(false)}
+          onSaved={() => {
+            setFeedScheduleOpen(false);
+            setMessage(t('feedSchedule.saved'));
+          }}
+        />
+      )}
 
       <AddFeedModal
         open={addFeedOpen}

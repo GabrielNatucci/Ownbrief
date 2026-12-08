@@ -16,8 +16,8 @@ from sqlalchemy import Engine, create_engine, event  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 from sqlalchemy.pool import StaticPool  # noqa: E402
 
+from app import main  # noqa: E402
 from app.core.database import Base, get_db  # noqa: E402
-from app.main import app  # noqa: E402
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -51,14 +51,15 @@ def session(engine: Engine) -> Generator[Session, None, None]:
 
 
 @pytest.fixture
-def client(session: Session) -> Generator[TestClient, None, None]:
+def client(session: Session, monkeypatch: pytest.MonkeyPatch) -> Generator[TestClient, None, None]:
     def override_get_db() -> Generator[Session, None, None]:
         yield session
 
-    app.dependency_overrides[get_db] = override_get_db
-    with TestClient(app) as test_client:
+    monkeypatch.setattr(main, "run_scheduler", lambda *_: None)
+    main.app.dependency_overrides[get_db] = override_get_db
+    with TestClient(main.app) as test_client:
         yield test_client
-    app.dependency_overrides.clear()
+    main.app.dependency_overrides.clear()
 
 
 @pytest.fixture

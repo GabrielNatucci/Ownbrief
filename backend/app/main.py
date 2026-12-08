@@ -20,10 +20,6 @@ from app.services.feed_scheduler import run_scheduler
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
-    if not settings.feed_sync_enabled:
-        yield
-        return
-
     stop = Event()
     worker = asyncio.create_task(asyncio.to_thread(run_scheduler, settings, SessionLocal, stop))
     try:
@@ -46,7 +42,7 @@ def create_app() -> FastAPI:
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
         allow_credentials=False,
-        allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["*"],
     )
 

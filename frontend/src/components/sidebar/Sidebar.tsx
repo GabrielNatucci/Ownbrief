@@ -1,4 +1,4 @@
-import { FolderMinus, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Clock, FolderMinus, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { ApiError, errorMessage } from '../../api/client';
 import type { Folder } from '../../api/types';
@@ -52,6 +52,7 @@ export function Sidebar({
   onFolderSelect,
   onFeedSelect,
   onAddFeed,
+  onEditFeedSchedule,
   onRenameFolder,
   onDeleteFolder,
   onMoveFeed,
@@ -599,6 +600,15 @@ export function Sidebar({
         <button type="button" className={styles.addFeed} onClick={onAddFeed}>
           <PlusCircleIcon className={styles.addIcon} />
           {t('sidebar.addFeed')}
+        </button>
+        <button
+          type="button"
+          className={styles.schedule}
+          onClick={onEditFeedSchedule}
+          aria-haspopup="dialog"
+        >
+          <Clock size={16} aria-hidden="true" />
+          {t('feedSchedule.title')}
         </button>
       </footer>
     </nav>

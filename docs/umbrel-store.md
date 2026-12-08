@@ -29,11 +29,11 @@ imagem da API para uma versão com suporte a múltiplos horários antes de confi
 `FEED_SYNC_TIME=06:00,18:00`. A imagem `0.1.3` rejeita esse valor na inicialização.
 
 A imagem atualizada usa **06:00 e 18:00 em `America/Sao_Paulo`** por padrão. Se o
-`.env` legado contém `FEED_SYNC_TIME=06:00`, a atualização da imagem mantém apenas
-as 06:00. Edite esse valor ou remova a variável para adotar os dois horários.
-Para personalizar os horários, o fuso ou a ativação no manifesto da loja, use as
-variáveis `FEED_SYNC_*` no bloco `environment` da API. Consulte a
-[configuração e a política de retomada](../README.md#atualização-diária-dos-feeds).
+`.env` legado contém `FEED_SYNC_TIME=06:00`, esse horário continua em uso até o
+primeiro salvamento pela interface. Abra **Atualização automática** na barra lateral
+para escolher horários e dias ou desativar o agendamento. O fuso da instalação é
+definido por `FEED_SYNC_TIMEZONE` no bloco `environment` da API. Consulte a
+[configuração e a política de retomada](../README.md#atualização-automática-dos-feeds).
 
 O workflow usa o runner padrão gratuito para repositórios públicos. Os digests
 ficam no resumo da execução e nos logs, sem armazenamento de artefatos do Actions.

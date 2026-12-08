@@ -5,7 +5,7 @@ from collections.abc import Generator
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from threading import Event
+from threading import Barrier, Event
 from uuid import uuid4
 
 import pytest
@@ -21,7 +21,11 @@ from app.core.config import Settings, settings
 from app.main import create_app
 from app.models.article import Article
 from app.models.feed import Feed
+from app.models.feed_schedule import FeedSchedule
+from app.repositories.feed_schedule_repository import FeedScheduleRepository
+from app.schemas.feed_schedule import FeedScheduleWrite
 from app.services import rss_service
+from app.services.feed_schedule_service import FeedScheduleService
 from app.services.feed_scheduler import run_due_sync
 from app.services.feed_service import FeedService, get_feed_service
 
@@ -187,8 +191,9 @@ def test_dst_transition_uses_the_utc_instant_of_each_local_time(
     assert tick(sessions, later_poll, config=config).synced == 0
 
 
+@pytest.mark.parametrize("weekly", [False, True])
 def test_dst_time_shifted_past_midnight_runs_on_its_effective_local_day(
-    engine, monkeypatch, sample_feed_bytes
+    engine, monkeypatch, sample_feed_bytes, weekly
 ) -> None:
     config = Settings(
         feed_sync_enabled=True,
@@ -198,6 +203,10 @@ def test_dst_time_shifted_past_midnight_runs_on_its_effective_local_day(
     sessions = sessionmaker(engine)
     with sessions.begin() as db:
         db.add(Feed(title="Pending", url=HEALTHY))
+        if weekly:
+            FeedScheduleRepository(db).save(
+                {"enabled": True, "frequency": "weekly", "times": ["23:30"], "weekdays": [5]}
+            )
     monkeypatch.setattr(rss_service, "fetch_feed_bytes", lambda url: sample_feed_bytes)
 
     # March 28 at 23:30 is skipped and resolves to March 29 at 00:30 local.
@@ -207,7 +216,11 @@ def test_dst_time_shifted_past_midnight_runs_on_its_effective_local_day(
     assert tick(sessions, shifted, config=config).synced == 1
     restarted = sessionmaker(engine)
     assert tick(restarted, shifted + timedelta(hours=2), config=config).synced == 0
-    assert tick(restarted, regular, config=config).synced == 1
+    if weekly:
+        assert tick(restarted, regular, config=config).synced == 0
+        assert tick(restarted, regular + timedelta(minutes=30), config=config) is None
+    else:
+        assert tick(restarted, regular, config=config).synced == 1
 
 
 def test_custom_schedule_disabled_mode_and_existing_feed(engine, monkeypatch) -> None:
@@ -223,11 +236,41 @@ def test_custom_schedule_disabled_mode_and_existing_feed(engine, monkeypatch) ->
     assert tick(sessions, EVENING, config=config).synced == 0
     config = Settings(feed_sync_enabled=False)
 
-    def connect():
-        pytest.fail("disabled schedule opened a database session")
-
-    assert tick(connect, DUE, config=config) is None
+    assert tick(sessions, DUE, config=config) is None
     assert calls == []
+
+
+def test_scheduler_picks_up_saved_changes_on_the_next_tick(
+    client, engine, monkeypatch, sample_feed_bytes
+) -> None:
+    sessions = sessionmaker(engine)
+    with sessions.begin() as db:
+        db.add(Feed(title="Pending", url=HEALTHY))
+    calls = []
+
+    def fetch(url):
+        calls.append(url)
+        return sample_feed_bytes
+
+    monkeypatch.setattr(rss_service, "fetch_feed_bytes", fetch)
+    monkeypatch.setattr(settings, "feed_sync_timezone", "America/Sao_Paulo")
+    config = Settings(feed_sync_enabled=False, _env_file=None)
+    path = "/api/v1/feed-schedule"
+    weekly = {"enabled": True, "frequency": "weekly", "times": ["06:00", "23:00"], "weekdays": [6]}
+    assert tick(sessions, DUE, config=config) is None
+    assert client.put(path, json=weekly).status_code == 200
+    assert tick(sessions, BEFORE, config=config) is None
+    assert tick(sessions, DUE, config=config).synced == 1
+
+    late_sunday = datetime(2026, 12, 7, 2, tzinfo=UTC)  # 23:00 Sunday in São Paulo
+    assert client.put(path, json={**weekly, "enabled": False}).status_code == 200
+    assert tick(sessions, late_sunday, config=config) is None
+    assert client.put(path, json=weekly).status_code == 200
+    restarted = sessionmaker(engine)
+    assert tick(restarted, late_sunday, config=config).synced == 1
+    assert tick(restarted, late_sunday + timedelta(minutes=30), config=config).synced == 0
+    assert tick(restarted, NEXT_DAY, config=config) is None
+    assert calls == [HEALTHY, HEALTHY]
 
 
 @pytest.mark.parametrize("due", [DUE, EVENING])
@@ -269,7 +312,7 @@ def test_lifespan_runs_and_stops_scheduler(monkeypatch) -> None:
         if stop.wait(5):
             stopped.set()
 
-    monkeypatch.setattr(settings, "feed_sync_enabled", True)
+    monkeypatch.setattr(settings, "feed_sync_enabled", False)
     monkeypatch.setattr(main, "run_scheduler", run)
     with TestClient(create_app()):
         assert started.wait(5)
@@ -369,6 +412,27 @@ def test_postgres_fixture_ignores_url_search_path(monkeypatch, request) -> None:
         assert db.scalar(text("SELECT to_regclass('feeds')")) is not None
 
 
+def test_postgres_concurrent_schedule_saves_share_one_row(postgres_sessions) -> None:
+    sessions = postgres_sessions
+    simultaneous = Barrier(2)
+    left = FeedScheduleWrite(enabled=True, frequency="daily", times=["06:00"], weekdays=[])
+    right = FeedScheduleWrite(enabled=False, frequency="weekly", times=["18:00"], weekdays=[0])
+
+    def save(payload):
+        with sessions() as db:
+            service = FeedScheduleService(FeedScheduleRepository(db), db, settings)
+            simultaneous.wait(timeout=5)
+            return service.save(payload).model_dump(exclude={"timezone"})
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        saved = list(pool.map(save, (left, right)))
+    assert saved == [left.model_dump(), right.model_dump()]
+    with sessions() as db:
+        assert db.scalar(select(func.count()).select_from(FeedSchedule)) == 1
+        service = FeedScheduleService(FeedScheduleRepository(db), db, settings)
+        assert service.get().model_dump(exclude={"timezone"}) in saved
+
+
 @pytest.mark.parametrize("automatic_first", [True, False])
 def test_postgres_prevents_concurrent_fetches(
     postgres_sessions, monkeypatch, sample_feed_bytes, automatic_first
@@ -377,6 +441,9 @@ def test_postgres_prevents_concurrent_fetches(
     with sessions.begin() as db:
         feed = Feed(title="Healthy feed", url=HEALTHY, last_sync_attempt_at=DUE)
         db.add(feed)
+        FeedScheduleRepository(db).save(
+            {"enabled": True, "frequency": "weekly", "times": ["18:00"], "weekdays": [6]}
+        )
     calls = []
     started, release = Event(), Event()
 
@@ -389,7 +456,7 @@ def test_postgres_prevents_concurrent_fetches(
         return sample_feed_bytes
 
     monkeypatch.setattr(rss_service, "fetch_feed_bytes", fetch)
-    monkeypatch.setattr(settings, "feed_sync_enabled", False)
+    monkeypatch.setattr("app.main.run_scheduler", lambda *_: None)
     app = create_app()
 
     def service() -> Generator[FeedService, None, None]:
