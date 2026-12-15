@@ -1,0 +1,105 @@
+# Ownbrief para o Arcane com Git Sync.
+#
+# Arquivo autônomo: o Git Sync entrega apenas este Compose, sem `backend/` e
+# `frontend/`, então nada aqui depende de build local. As imagens são as da
+# versão v0.1.6 (commit 204e8e9), publicadas no GHCR e fixadas por digest.
+# A topologia segue o compose.umbrel.yaml: nginx e API na mesma origem, banco
+# em rede interna e senha entregue como segredo.
+#
+# Variáveis do .env do projeto no Arcane (nunca versione o .env):
+#   OWNBRIEF_DB_PASSWORD  obrigatória, 64 caracteres hexadecimais minúsculos
+#   POSTGRES_USER         padrão ownbrief
+#   POSTGRES_DB           padrão ownbrief
+#   OWNBRIEF_BIND_IP      padrão 0.0.0.0
+#   OWNBRIEF_PORT         padrão 3080
+#   FEED_SYNC_ENABLED, FEED_SYNC_TIME, FEED_SYNC_TIMEZONE
+#
+# O nome do projeto e o volume `pgdata` resultam em `ownbrief_pgdata`, o mesmo
+# volume do docker-compose.yml de desenvolvimento.
+
+name: ownbrief
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      # Só valem ao inicializar um volume vazio. Um volume existente mantém o
+      # usuário, o banco e a senha com que foi criado.
+      POSTGRES_USER: ${POSTGRES_USER:-ownbrief}
+      POSTGRES_DB: ${POSTGRES_DB:-ownbrief}
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets:
+      - source: postgres_password
+        mode: 0400
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - database
+    healthcheck:
+      # TCP evita sinalizar prontidão enquanto o servidor temporário roda via socket.
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  api:
+    # v0.1.6, linux/amd64.
+    image: ghcr.io/gabrielnatucci/ownbrief-backend@sha256:75c255a23a3856081eab9e72a9cb269b635ab2eb808bc138e493cf2fc8cf3ba8
+    # Lê o segredo, valida o formato, monta DATABASE_URL e aplica as migrações.
+    command: ['sh', '/app/entrypoint.umbrel.sh']
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ownbrief}
+      POSTGRES_DB: ${POSTGRES_DB:-ownbrief}
+      # A interface chama a API pela mesma origem, via nginx.
+      CORS_ORIGINS: ''
+      FEED_SYNC_ENABLED: "${FEED_SYNC_ENABLED:-true}"
+      FEED_SYNC_TIME: "${FEED_SYNC_TIME:-06:00,18:00}"
+      FEED_SYNC_TIMEZONE: "${FEED_SYNC_TIMEZONE:-America/Sao_Paulo}"
+    secrets:
+      - source: postgres_password
+        mode: 0400
+    networks:
+      - app
+      - database
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'python', '-c', "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+
+  web:
+    # v0.1.6, linux/amd64. O nginx encaminha /api/v1 e /health para o serviço `api`.
+    image: ghcr.io/gabrielnatucci/ownbrief-frontend@sha256:29d32c22ae73344961e769eade4583df5b7a761021989fc9ce1e966db309a068
+    restart: unless-stopped
+    ports:
+      - "${OWNBRIEF_BIND_IP:-0.0.0.0}:${OWNBRIEF_PORT:-3080}:80"
+    networks:
+      - app
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1/health']
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+networks:
+  app:
+  database:
+    internal: true
+
+volumes:
+  pgdata:
+
+secrets:
+  postgres_password:
+    # Lido do .env do projeto pelo cliente Compose e entregue como arquivo em
+    # /run/secrets aos serviços `db` e `api`.
+    environment: OWNBRIEF_DB_PASSWORD

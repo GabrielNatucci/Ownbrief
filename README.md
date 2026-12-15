@@ -95,6 +95,7 @@ endpoint não abre query, o repository não faz commit e o service controla a tr
 ├── scripts/seed-e2e.sql
 ├── docs/                       # banner e capturas de tela
 ├── compose.umbrel.yaml         # produção no Umbrel com Dockge
+├── compose.arcane.yaml         # produção no Arcane com Git Sync, imagens do GHCR
 ├── docker-compose.yml
 ├── Makefile
 └── .env.example
@@ -168,6 +169,7 @@ Para instalar pela loja comunitária nativa do umbrelOS 2.0.1, veja o
 [processo de publicação das imagens](docs/umbrel-store.md).
 
 Para produção no Umbrel, siga o [guia de implantação com Dockge](docs/umbrel.md).
+Para o Arcane, veja [Arcane com Git Sync](#arcane-com-git-sync).
 Os comandos abaixo usam a configuração de desenvolvimento.
 
 ```bash
@@ -190,6 +192,116 @@ make migrate   # migrações
 make run       # API em :8000 com reload
 make web       # Vite em :5173
 ```
+
+## Arcane com Git Sync
+
+Por padrão, o Git Sync do [Arcane](https://getarcane.app/docs/docker/git-sync.html) copia
+apenas o arquivo Compose para a pasta do projeto. O `docker-compose.yml` e o
+`compose.umbrel.yaml` constroem as imagens a partir de `./backend` e `./frontend`, que não
+existem nessa pasta, e o deploy falha. O [`compose.arcane.yaml`](compose.arcane.yaml) é
+autônomo. Ele usa as imagens da versão `v0.1.6` publicadas no GHCR, fixadas por digest
+(`linux/amd64`), e a mesma topologia do Umbrel. O nginx serve a interface e encaminha
+`/api/v1` e `/health` na mesma origem. Só o serviço `web` publica porta. O PostgreSQL fica
+em rede interna, e a senha chega ao `db` e à `api` como segredo em `/run/secrets`.
+
+### Configurar o projeto
+
+1. Antes de trocar uma instalação existente, faça um backup lógico do banco, no host, com
+   o container do banco em execução. Confira se o `pg_restore --list` lista as tabelas e
+   guarde o arquivo fora do servidor.
+
+   ```bash
+   umask 077
+   BACKUP=$(mktemp ownbrief-XXXXXX.dump)
+   docker exec -i ownbrief-db-1 pg_dump -U ownbrief -d ownbrief -Fc > "$BACKUP" &&
+     docker exec -i ownbrief-db-1 pg_restore --list < "$BACKUP"
+   ```
+2. No `.env` do projeto no Arcane, defina a senha do banco. Nunca versione esse arquivo
+   nem coloque a senha no repositório. Gere o valor no terminal:
+
+   ```bash
+   openssl rand -hex 32
+   ```
+
+   | Variável | Padrão | Função |
+   | --- | --- | --- |
+   | `OWNBRIEF_DB_PASSWORD` | obrigatória | Senha do PostgreSQL, exatamente 64 caracteres hexadecimais minúsculos. |
+   | `POSTGRES_USER` | `ownbrief` | Usuário do banco. Use apenas letras, dígitos e `_`. |
+   | `POSTGRES_DB` | `ownbrief` | Nome do banco. Use apenas letras, dígitos e `_`. |
+   | `OWNBRIEF_PORT` | `3080` | Porta da interface no host. |
+   | `OWNBRIEF_BIND_IP` | `0.0.0.0` | IPv4 do host onde a porta é publicada. |
+   | `FEED_SYNC_ENABLED`, `FEED_SYNC_TIME`, `FEED_SYNC_TIMEZONE` | ver [Atualização automática](#atualização-automática-dos-feeds) | Agendamento inicial. |
+
+   O Compose lê o `.env` e entrega a senha como arquivo. Ela não aparece nas variáveis de
+   ambiente dos containers. Restrinja o acesso administrativo ao Arcane e ao Docker, porque
+   ele dá acesso ao segredo.
+3. Em **Git Syncs**, cadastre o repositório. Para um repositório público, não é preciso
+   autenticação. Crie a sincronização com estes valores:
+
+   | Campo | Valor |
+   | --- | --- |
+   | Sync Name / Project | `ownbrief`, ou o projeto existente `ownbrief` |
+   | Branch | `main` |
+   | Compose File Path | `compose.arcane.yaml` |
+   | Compose Override File | vazio |
+   | Sync Files | desativado |
+   | Environment Variables | vazio, use o `.env` do projeto |
+
+   O nome da sincronização vira o nome do projeto no Compose. Com `ownbrief`, o volume é
+   `ownbrief_pgdata`, o mesmo do `docker-compose.yml` de desenvolvimento. Mantenha **Sync
+   Files** desativado. O arquivo não precisa de outros arquivos do repositório, e copiar
+   a raiz traria também os outros arquivos Compose. Ao vincular um projeto existente, o
+   Arcane substitui os arquivos dele pelos do repositório e mantém os valores do `.env`.
+4. Faça o deploy. A API aguarda o banco, aplica as migrações e inicia. Abra
+   `http://ENDERECO_DO_HOST:3080`, ou a porta escolhida. Restrinja o acesso à rede local,
+   porque a aplicação não tem login.
+
+Se o deploy indicar `environment variable "OWNBRIEF_DB_PASSWORD" required by secret ... is
+not set`, a variável não está no `.env` do projeto. Se a API registrar
+`OWNBRIEF_DB_PASSWORD deve ter 64 caracteres hexadecimais minúsculos`, gere o valor de novo
+com o comando acima.
+
+### Reaproveitar o banco da configuração de desenvolvimento
+
+O PostgreSQL aplica `POSTGRES_USER`, `POSTGRES_DB` e a senha apenas ao inicializar um volume
+vazio. Um volume existente mantém as credenciais com que foi criado, e mudar o `.env` não
+altera a senha no banco.
+
+- **Usuário e banco.** O arquivo lê `POSTGRES_USER` e `POSTGRES_DB` do `.env`, com padrão
+  `ownbrief`, como o `.env.example`. Se o `.env` antigo continua no projeto, os mesmos
+  valores são reaproveitados. Se ele usava outros nomes, mantenha-os.
+- **Senha.** A API aceita apenas os 64 caracteres hexadecimais de `OWNBRIEF_DB_PASSWORD`,
+  porque monta a URL do banco sem codificação. A senha de desenvolvimento, `ownbrief` no
+  `.env.example`, não passa nessa validação. Troque a senha do usuário no banco pela de
+  `OWNBRIEF_DB_PASSWORD`.
+
+Para conferir se o volume já existe, rode `docker volume inspect ownbrief_pgdata` no host.
+Se existir, o primeiro deploy deixa o `db` saudável e a API reiniciando com
+`password authentication failed`. Abra o terminal do container `ownbrief-db-1` pelo Arcane
+ou rode no host o comando abaixo. Troque `ownbrief` pelos valores de `POSTGRES_USER` e
+`POSTGRES_DB`, se forem outros.
+
+```bash
+docker exec -it ownbrief-db-1 psql -U ownbrief -d ownbrief -c '\password ownbrief'
+```
+
+Cole o valor de `OWNBRIEF_DB_PASSWORD` nas duas solicitações. A conexão pelo socket local
+do container não pede a senha antiga, e o novo valor não aparece no histórico do shell nem
+na lista de processos. Depois, faça o redeploy no Arcane. A API conecta e aplica as
+migrações pendentes sobre os dados existentes.
+
+O `.env` antigo pode conter `POSTGRES_PASSWORD`, `DATABASE_URL` e `CORS_ORIGINS`. Esse
+arquivo Compose ignora essas variáveis. Depois da troca, remova `POSTGRES_PASSWORD` e
+`DATABASE_URL`, que guardam a senha antiga. O comando `docker compose down -v` apaga o
+volume e os dados.
+
+### Atualizar a versão
+
+Cada versão publicada pelo [workflow de imagens](docs/umbrel-store.md) gera um digest novo
+para cada imagem. Para atualizar, troque os dois digests em `compose.arcane.yaml` pelos do
+resumo do job e faça commit na branch sincronizada. O Arcane aplica a mudança na próxima
+sincronização, conforme a política de redeploy escolhida. Faça um backup antes e confira as
+notas de migração em [docs/umbrel.md](docs/umbrel.md).
 
 ## Acessando a aplicação
 
